@@ -3,6 +3,8 @@ import Link from "next/link";
 import JsonLd from "@/components/JsonLd";
 import OtherColumns from "@/components/OtherColumns";
 import ColumnHero from "@/components/ColumnHero";
+import RankingCard from "@/components/RankingCard";
+import { getCompanies } from "@/lib/companies";
 import { articleJsonLd, columnBreadcrumb } from "@/lib/structuredData";
 import { SCALE_CHECKED_AT, SCALE_QUOTES } from "@/lib/scaleLaw";
 import type { LawQuote } from "@/lib/taxLaw";
@@ -66,6 +68,7 @@ export default function ScalePage() {
     .map((g) => ({ ...g, gramsPer10g: (g.trimmedRange * 10) / g.median }));
   const k18Gap = gaps.find((g) => g.purity === "k18");
   const measuredOn = getMeasuredOn();
+  const companies = getCompanies();
 
   return (
     <div className="mx-auto max-w-2xl px-4 py-6 sm:py-10">
@@ -223,6 +226,15 @@ export default function ScalePage() {
             <p className="mb-3 text-base leading-relaxed">
               はかりを気にするのは大事ですが、金額を大きく動かすのは、どの店の単価で売るかのほうです。なお、単価の基準(地金か宝飾品か、石の重さを含めるか)は店によって違うので、並んだ数字がそのまま受け取る額になるとは限りません。
             </p>
+            <div className="mb-3">
+              <p className="mb-3 text-base leading-relaxed">
+                見積もりを取る先の候補として、{PURITY_LABELS.k18}の公表価格が高い順に5社を並べます。店では、はかりの表示を一緒に見て、検定の印を確かめたうえで、2〜3社の手取りを比べてください。
+              </p>
+              <RankingCard companies={companies} purity="k18" limit={5} source="column-scale" />
+              <p className="mt-2 text-xs leading-relaxed text-muted">
+                並び順は公表価格だけで決めています。「PR」の印がある社は、当サイトが広告の提携をしている社で、押すとその社の申し込みページに移ります。印の無い社は当サイトの会社ページに移り、そこから公式サイトへ行けます。
+              </p>
+            </div>
           </>
         )}
         <p className="text-base leading-relaxed">
