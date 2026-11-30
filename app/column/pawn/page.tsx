@@ -7,7 +7,9 @@ import { PAWN_CHECKED_AT, PAWN_QUOTES } from "@/lib/pawnLaw";
 import type { LawQuote } from "@/lib/taxLaw";
 import ColumnHero from "@/components/ColumnHero";
 import { measurePawnShops } from "@/lib/pawnShopPrices";
-import { PURITY_LABELS } from "@/lib/types";
+import { PURITY_LABELS, type Company, type Purity } from "@/lib/types";
+import RankingCard from "@/components/RankingCard";
+import { formatPriceDay, getCompanies } from "@/lib/companies";
 
 const PATH = "/column/pawn";
 
@@ -63,10 +65,33 @@ function yen(n: number): string {
   return `${n > 0 ? "+" : n < 0 ? "−" : "±"}${Math.abs(n).toLocaleString("ja-JP")}円`;
 }
 
+/**
+ * 質屋の今日の公表価格が、同じ純度を公表している掲載社の中で何位か。
+ * 同じ値の社がいれば上の順位に揃える(高い社の数+1)。
+ * 比較から外れている社(取得が止まっている社など)は getCompanies() の時点で入っていない。
+ */
+function todayRank(companies: Company[], id: string, purity: Purity) {
+  const priced = companies.filter((c) => c.priceData.prices[purity] !== undefined);
+  const self = priced.find((c) => c.id === id);
+  const price = self?.priceData.prices[purity];
+  if (!self || price === undefined) return null;
+  const top = Math.max(...priced.map((c) => c.priceData.prices[purity] ?? 0));
+  return {
+    rank: priced.filter((c) => (c.priceData.prices[purity] ?? 0) > price).length + 1,
+    total: priced.length,
+    belowTop: top - price,
+    date: formatPriceDay(self.priceData.updatedAt),
+  };
+}
+
 export default function PawnPage() {
   const meta = generateMetadata();
   const pawn = measurePawnShops();
   const k24 = pawn?.rows.find((r) => r.purity === "k24");
+  const companies = getCompanies();
+  const todayRows = (pawn?.rows ?? [])
+    .map((r) => ({ name: r.name, purity: r.purity, rank: todayRank(companies, r.id, r.purity) }))
+    .filter((r) => r.rank !== null);
 
   return (
     <div className="mx-auto max-w-2xl px-4 py-6 sm:py-10">
@@ -283,6 +308,52 @@ export default function PawnPage() {
           <p className="mb-3 text-base leading-relaxed">
             同じ質屋でも、純度によって中央値の上だったり下だったりします。この記録からは「質屋だから高く買う」とは言えず、質屋かどうかより、その店がその純度にいくら付けているかで決まります。比べられた質屋は{new Set(pawn.rows.map((r) => r.id)).size}社だけなので、質屋全体の傾向とまでは言えない点に注意してください。
           </p>
+          {todayRows.length > 0 && (
+            <>
+              <h3 className="font-serif-jp mb-2 mt-6 text-base font-semibold">今日の公表価格では、何位か</h3>
+              <p className="mb-3 text-base leading-relaxed">
+                上の表は4週間の平均です。最新の公表価格で、同じ純度を公表している掲載社の中の順位も並べます（同じ値の社があるときは上の順位にそろえています）。
+              </p>
+              <div className="mb-3 overflow-x-auto rounded-xl border border-border">
+                <table className="w-full text-xs sm:text-sm">
+                  <thead>
+                    <tr className="border-b border-border bg-surface text-left">
+                      <th className="px-3 py-2 font-medium">店・純度</th>
+                      <th className="px-3 py-2 text-right font-medium">順位</th>
+                      <th className="px-3 py-2 text-right font-medium">1位との差</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {todayRows.map((r) => (
+                      <tr key={`${r.name}-${r.purity}`} className="border-b border-border last:border-b-0">
+                        <td className="px-3 py-2">
+                          {r.name}
+                          <br />
+                          <span className="text-muted">
+                            {PURITY_LABELS[r.purity]}
+                            {r.rank!.date ? `（${r.rank!.date}公表）` : ""}
+                          </span>
+                        </td>
+                        <td className="px-3 py-2 text-right tabular-nums">
+                          {r.rank!.total}社中{r.rank!.rank}位
+                        </td>
+                        <td className="px-3 py-2 text-right tabular-nums">
+                          {r.rank!.belowTop === 0 ? "1位" : `−${r.rank!.belowTop.toLocaleString("ja-JP")}円/g`}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              <p className="mb-3 text-base leading-relaxed">
+                近所の質屋に持っていく前に、同じ純度の単価が高い店と見比べておくと、提示された額が高いのか低いのかを判断できます。見積もりを取る先の候補として、{PURITY_LABELS.k24}の公表価格が高い順に5社を並べます。
+              </p>
+              <RankingCard companies={companies} purity="k24" limit={5} source="column-pawn" />
+              <p className="mb-4 mt-2 text-xs leading-relaxed text-muted">
+                並び順は公表価格だけで決めています。「PR」の印がある社は、当サイトが広告の提携をしている社で、押すとその社の申し込みページに移ります。印の無い社は当サイトの会社ページに移り、そこから公式サイトへ行けます。公表価格は査定前の参考値で、品物の状態や重さの量り方で受け取る額は変わります。
+              </p>
+            </>
+          )}
           <p className="text-base leading-relaxed">
             なお、大黒屋も質屋を営んでいますが、価格表が「ASK」（問い合わせ）のため数えていません。各社の今日の価格は
             <Link href="/price/k24" className="underline underline-offset-2">
