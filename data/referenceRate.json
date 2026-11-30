@@ -2,22 +2,22 @@
   "source": "田中貴金属",
   "sourceUrl": "https://gold.tanaka.co.jp/commodity/souba/",
   "prices": {
-    "k24": 20308
+    "k24": 20347
   },
-  "updatedAt": "2026-11-27",
+  "updatedAt": "2026-11-30",
   "notes": "田中貴金属が公表する「店頭買取価格(税込)」。地金(インゴット等)の買取基準値であり、各社の宝飾品スクラップ買取価格とは前提が異なる参考値。",
   "spread": {
     "gold": {
-      "retail": 20857,
-      "purchase": 20308
+      "retail": 20896,
+      "purchase": 20347
     },
     "platinum": {
-      "retail": 7939,
-      "purchase": 7390
+      "retail": 7880,
+      "purchase": 7331
     },
     "silver": {
-      "retail": 264.88,
-      "purchase": 231.88
+      "retail": 265.98,
+      "purchase": 232.98
     }
   }
 }
