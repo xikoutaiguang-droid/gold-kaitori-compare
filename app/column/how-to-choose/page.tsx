@@ -6,6 +6,8 @@ import JsonLd from "@/components/JsonLd";
 import OtherColumns from "@/components/OtherColumns";
 import { articleJsonLd, columnBreadcrumb } from "@/lib/structuredData";
 import ColumnHero from "@/components/ColumnHero";
+import RankingCard from "@/components/RankingCard";
+import { getCompanies } from "@/lib/companies";
 
 const PATH = "/column/how-to-choose";
 
@@ -61,6 +63,17 @@ export default function HowToChoosePage() {
   const weak = Math.abs(m.correlation) < 0.3;
   const minPrice = Math.min(...m.rated.map((r) => r.price));
   const maxPrice = Math.max(...m.rated.map((r) => r.price));
+
+  // 第3節に置く「今日の単価が高い順の5社」。RankingCard と同じ並べ方で取り、
+  // その5社の口コミの評価(第1節と同じサンプリング値)を横に書く。
+  const companies = getCompanies();
+  const top = companies
+    .filter((c) => c.priceData.prices[m.purity] !== undefined)
+    .sort((a, b) => (b.priceData.prices[m.purity] ?? 0) - (a.priceData.prices[m.purity] ?? 0))
+    .slice(0, 5);
+  const ratingOf = new Map(m.rated.map((r) => [r.id, r.rating]));
+  const topRated = top.filter((c) => ratingOf.has(c.id));
+  const topRatings = topRated.map((c) => ratingOf.get(c.id) as number);
 
   return (
     <div className="mx-auto max-w-2xl px-4 py-6 sm:py-10">
@@ -199,6 +212,24 @@ export default function HowToChoosePage() {
           </Link>
           にまとめました。
         </p>
+        {top.length > 0 && (
+          <div className="mb-4">
+            <p className="mb-3 text-base leading-relaxed">
+              見積もりを取る先の候補として、{label}の公表価格が高い順に{top.length}社を並べます。
+              {topRated.length >= 2 && (
+                <>
+                  このうち口コミの評価を見られた{topRated.length}社は★{Math.min(...topRatings).toFixed(2)}〜★
+                  {Math.max(...topRatings).toFixed(2)}でした(第1節と同じ、当サイトがサンプリングした値です)。
+                </>
+              )}
+              店では、単価から引かれるものがないかを確かめたうえで、2〜3社の手取りを比べてください。
+            </p>
+            <RankingCard companies={companies} purity={m.purity} limit={5} source="column-how-to-choose" />
+            <p className="mt-2 text-xs leading-relaxed text-muted">
+              並び順は公表価格だけで決めていて、口コミの評価や広告の提携は関係ありません。「PR」の印がある社は、当サイトが広告の提携をしている社で、押すとその社の申し込みページに移ります。印の無い社は当サイトの会社ページに移り、そこから公式サイトへ行けます。
+            </p>
+          </div>
+        )}
         <p className="text-base leading-relaxed">
           星の数が役に立たないという意味ではありません。応対や待ち時間のような、価格表に出ないことは口コミにしか出てきません。ただ「高く買ってくれるかどうか」は、そこには書かれていないということです。
         </p>
