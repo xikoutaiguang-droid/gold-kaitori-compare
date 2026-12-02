@@ -8,6 +8,7 @@ import RankingCard from "@/components/RankingCard";
 import { measureTimingVsShop } from "@/lib/timingVsShop";
 import { measureSpread } from "@/lib/spread";
 import { measureQuoteCounts, QUOTE_COUNTS } from "@/lib/quoteCount";
+import { measureSamePrice } from "@/lib/samePrice";
 import { FEE_DEDUCTIONS, deductionFor } from "@/lib/feeDeductions";
 import { getCompanies } from "@/lib/companies";
 import {
@@ -59,7 +60,7 @@ export const metadata: Metadata = {
   title: "金買取の相見積もり ― 売る前にできる5つの準備",
   description:
     "同じ日の同じ品物でも、店によって1gあたりの金額は違います。その差を毎日の記録から測り、" +
-    "相見積もりにどれだけの意味があるか、何社に聞けば最高値に近づくかを数字で出しました。" +
+    "相見積もりにどれだけの意味があるか、何社に聞けば最高値に近づくか、毎日同じ単価を出していて比べても意味の薄い店の組はどこかを数字で出しました。" +
     "磨いても単価が上がらないことなど、やっても効かない準備も各社の記載から区別しています。",
   alternates: { canonical: PATH },
 };
@@ -82,6 +83,17 @@ export default function MultipleQuotesColumnPage() {
   // 少額だと引かれる割合が大きい、という話に使う実例。
   // 店頭でも効く差し引きだけを採る(宅配だけの負担金は条件が違う)。
   const companies = getCompanies();
+  const same = measureSamePrice("k18");
+  const nameOf = (id: string) => companies.find((c) => c.id === id)?.name ?? id;
+  // 下の「公表価格が高い順の5社」(RankingCard と同じ並べ方)に、同じ値を出す組が2社以上入っているか
+  const top5 = companies
+    .filter((c) => c.priceData.prices.k18 !== undefined)
+    .sort((a, b) => (b.priceData.prices.k18 ?? 0) - (a.priceData.prices.k18 ?? 0))
+    .slice(0, 5)
+    .map((c) => c.id);
+  const samePriceInTop5 = (same?.groups ?? [])
+    .map((g) => g.ids.filter((id) => top5.includes(id)))
+    .filter((ids) => ids.length >= 2);
   const smallLot = FEE_DEDUCTIONS.map((rule) => {
     const d = deductionFor(rule.companyId, SMALL_LOT_YEN, "storefront");
     const name = companies.find((c) => c.id === rule.companyId)?.name;
@@ -239,6 +251,56 @@ export default function MultipleQuotesColumnPage() {
               買取価格の比較
             </Link>
             で今日の公表価格を見てから選べば、聞く前に高い側の店に絞れます。ただし公表価格は品物を見る前の参考値で、実際の査定額は状態や店の基準によります。だから最後は、絞った2社以上に実際に見せて決めてください。
+          </p>
+        </section>
+      )}
+
+      {/* ---- 1.6 同じ値を出す店 ---- */}
+      {same && same.groups.length > 0 && (
+        <section className="mb-10">
+          <h2 className="font-serif-jp mb-3 text-lg font-semibold">
+            毎日同じ単価を出している店どうしでは、比べたことになりません
+          </h2>
+          <p className="mb-3 text-base leading-relaxed">
+            相見積もりが効くのは、店によって値が違うからです。ところが毎日の記録を並べると、
+            {PURITY_LABELS.k18}の公表価格が1円単位までほぼ毎日同じ店の組がありました（
+            {jaDate(same.from)}から{jaDate(same.to)}まで。同じ日付で両社の値がそろった日だけを比べています）。
+          </p>
+          <div className="mb-3 overflow-hidden rounded-xl border border-border">
+            <table className="w-full table-fixed text-xs sm:text-sm">
+              <thead>
+                <tr className="border-b border-border bg-surface text-left">
+                  <th className="px-3 py-2 font-medium">同じ値が出ていた2社</th>
+                  <th className="w-28 px-3 py-2 text-right font-medium">同額の日</th>
+                </tr>
+              </thead>
+              <tbody>
+                {same.groups.flatMap((g) =>
+                  g.pairs.map((p) => (
+                    <tr key={`${p.a}-${p.b}`} className="border-b border-border last:border-0">
+                      <td className="px-3 py-2">
+                        {nameOf(p.a)}・{nameOf(p.b)}
+                      </td>
+                      <td className="px-3 py-2 text-right tabular-nums">
+                        {p.sharedDays}日中{p.equalDays}日
+                      </td>
+                    </tr>
+                  )),
+                )}
+              </tbody>
+            </table>
+          </div>
+          <p className="mb-3 text-xs leading-relaxed text-muted">
+            両社がそろった日が7日以上あり、その8割以上の日で同額だった組だけを載せています。たまたま1日だけ同じになった組は含めていません。
+          </p>
+          <p className="mb-3 text-base leading-relaxed">
+            {same.groups
+              .map((g) => g.ids.map(nameOf).join("・"))
+              .join("、")}
+            は、公表価格の上では同じ店に聞くのと変わりません。同じ組の2社に聞くつもりなら、1社をこの組の外の店に替えたほうが、比べる意味があります。上の「何社に聞けば近づくか」の表は、こうした組も別の店として数えているので、組の中で選んだ場合は表より縮みません。
+          </p>
+          <p className="text-base leading-relaxed">
+            なぜ同じ値になっているのか（運営会社の関係や、価格の出どころが共通かどうか）は、当サイトでは確かめていません。また、同じなのは品物を見る前の公表価格で、現物を見たあとの査定額まで同じとはかぎりません。
           </p>
         </section>
       )}
@@ -460,6 +522,13 @@ export default function MultipleQuotesColumnPage() {
             見積もりを取る先の候補として、{PURITY_LABELS.k18}の公表価格が高い順に5社を並べます。価格を見ずに偶然選ぶより、公表価格の高い側から2〜3社に聞くほうが、その日の最高値に近づきます。ただし手数料を引くかどうかは社によって違うので、手順3のとおり手取りでも確かめてください。
           </p>
           <RankingCard companies={companies} purity="k18" limit={5} source="column-multiple-quotes" />
+          {samePriceInTop5.length > 0 && (
+            <p className="mt-2 text-sm leading-relaxed">
+              今日のこの5社には、毎日同じ単価を出している組（
+              {samePriceInTop5.map((ids) => ids.map(nameOf).join("・")).join("、")}
+              ）が入っています。聞く先を選ぶときは、組の中から1社だけにして、残りは6位以下の店に替えると比べる意味が出ます。
+            </p>
+          )}
           <p className="mt-2 text-xs leading-relaxed text-muted">
             並び順は公表価格だけで決めています。「PR」の印がある社は、当サイトが広告の提携をしている社で、押すとその社の申し込みページに移ります。印の無い社は当サイトの会社ページに移り、そこから公式サイトへ行けます。
           </p>
@@ -476,7 +545,7 @@ export default function MultipleQuotesColumnPage() {
       <section className="mb-10 rounded-xl border border-border bg-surface p-4">
         <h2 className="font-serif-jp mb-2 text-base font-semibold">この記事について</h2>
         <p className="text-xs leading-relaxed text-muted">
-          店による差と、1位の入れ替わり、何社に聞けばどこまで近づくかは、当サイトが毎日取得している各社の公表価格から、このページを作るたびに計算しています。
+          店による差と、1位の入れ替わり、何社に聞けばどこまで近づくか、毎日同じ単価を出している店の組は、当サイトが毎日取得している各社の公表価格から、このページを作るたびに計算しています。
           {EXAMPLE_GRAMS}gという重さと{yen(SMALL_LOT_YEN)}
           円という金額は、桁を見せるために置いた例で、それ以上の意味はありません。
         </p>
