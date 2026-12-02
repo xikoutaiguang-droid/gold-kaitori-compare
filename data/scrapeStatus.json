@@ -1,5 +1,5 @@
 {
-  "ranAt": "2026-12-02T02:47:18.752Z",
+  "ranAt": "2026-12-02T07:20:38.972Z",
   "ok": 22,
   "ng": 0,
   "sources": [
@@ -55,7 +55,7 @@
       "id": "kingram",
       "ok": true,
       "priceCount": 12,
-      "updatedAt": "2026-12-01",
+      "updatedAt": "2026-12-02",
       "warning": null
     },
     {
@@ -170,7 +170,7 @@
       "id": "netoff",
       "ok": true,
       "priceCount": 8,
-      "updatedAt": "2026-12-01",
+      "updatedAt": "2026-12-02",
       "warning": null
     },
     {
