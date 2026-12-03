@@ -7,13 +7,15 @@ import PriceFreshness from "@/components/PriceFreshness";
 import PurityLinks from "@/components/PurityLinks";
 import RelatedColumns from "@/components/RelatedColumns";
 import { contextForPurity } from "@/lib/relatedColumns";
-import { getCompanies, formatPriceDay } from "@/lib/companies";
+import { getCompanies, getCompaniesUnfiltered, formatPriceDay } from "@/lib/companies";
 import { breadcrumbJsonLd } from "@/lib/structuredData";
 import { PURITY_PAGES, getPurityPageBySlug, measurePurity } from "@/lib/purityPages";
 import { measureCompanyKarat } from "@/lib/karat";
 import { PURITY_FINENESS } from "@/lib/units";
 import { GOLD_PURITIES } from "@/lib/types";
 import { measurePurityWeekly } from "@/lib/purityWeekly";
+import { isRegular, measurePurityRegulars } from "@/lib/purityRegulars";
+import { measureSamePrice } from "@/lib/samePrice";
 
 export function generateStaticParams() {
   return PURITY_PAGES.map((p) => ({ purity: p.slug }));
@@ -81,6 +83,18 @@ export default async function PurityPricePage({
   const medianMove = wNow && wOld ? wNow.median - wOld.median : 0;
   const shopGap = wNow ? wNow.high - wNow.low : 0;
   const leaders = weekly ? new Set(weekly.points.map((p) => p.highName)) : new Set<string>();
+
+  // この28日の上位3社。記録のある日の半分以上で入った社を「常連」と呼ぶ
+  const regulars = measurePurityRegulars(config.purity);
+  const nameOf = (id: string) => getCompaniesUnfiltered().find((c) => c.id === id)?.name ?? id;
+  const regularRows = regulars ? regulars.rows.filter((r) => isRegular(r, regulars)) : [];
+  const shownRows = regulars ? regulars.rows.slice(0, Math.max(8, regularRows.length)) : [];
+  const firstHolders = regulars ? regulars.rows.filter((r) => r.firstDays > 0).length : 0;
+  // 常連どうしが毎日同じ単価を出している組なら、2社に聞いても比べたことにならない
+  const regularIds = new Set(regularRows.map((r) => r.id));
+  const sameInRegulars = (measureSamePrice(config.purity)?.groups ?? [])
+    .map((g) => g.ids.filter((id) => regularIds.has(id)))
+    .filter((ids) => ids.length >= 2);
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-6 sm:py-10">
@@ -239,6 +253,68 @@ export default async function PurityPricePage({
               買取相場の推移
             </Link>
             にあります。
+          </p>
+        </section>
+      )}
+
+      {/* ---- この28日の上位3社 ---- */}
+      {regulars && regularRows.length > 0 && (
+        <section className="mb-10">
+          <h2 className="font-serif-jp mb-3 text-lg font-semibold">
+            この28日、{config.label}で上位3社に入り続けた店はあるか
+          </h2>
+          <p className="mb-3 text-sm leading-relaxed text-foreground/80">
+            1位の店は日によって入れ替わります。ただ、入れ替わっているのが毎回ちがう店なのか、決まった数社のあいだなのかで、売る前にやることは変わります。各社の公表価格の毎日の記録から、{formatPriceDay(regulars.from)}〜{formatPriceDay(regulars.to)}のうち{regulars.fieldMin}社以上が{config.label}の価格を出していた{regulars.days}日について、上位3社に入った日を数えました。
+          </p>
+          <p className="mb-3 text-sm leading-relaxed text-foreground/80">
+            記録のある日の半分以上で上位3社に入っていたのは、
+            <span className="font-semibold">{regularRows.map((r) => nameOf(r.id)).join("・")}</span>
+            の{regularRows.length}社です。この間に1位になった店は{firstHolders}社でした。
+            {regularRows.length <= 4 ? (
+              <>{firstHolders > 1 && "1位は入れ替わっても、"}上位の顔ぶれはおおむね決まっています。見積もりは、まずこの中から取るのが近道です。</>
+            ) : (
+              <>上位の顔ぶれも固定していないので、売る日の単価で比べてください。</>
+            )}
+          </p>
+          {sameInRegulars.length > 0 && (
+            <p className="mb-3 text-sm leading-relaxed text-foreground/80">
+              ただし、{sameInRegulars.map((ids) => ids.map(nameOf).join("と")).join("、")}
+              は、記録の上でほぼ毎日1円単位まで同じ単価を出しています。この組の2社に聞いても、公表価格の上では比べたことになりません(
+              <Link href="/column/multiple-quotes" className="underline underline-offset-2 hover:text-accent">
+                相見積もりの記事
+              </Link>
+              )。
+            </p>
+          )}
+          <div className="overflow-x-auto">
+            <table className="w-full text-xs sm:text-sm">
+              <thead>
+                <tr className="border-b border-border text-left text-xs text-muted">
+                  <th className="py-2 pr-2 font-medium">社名</th>
+                  <th className="py-2 pr-2 text-right font-medium">上位3社に入った日</th>
+                  <th className="py-2 text-right font-medium">うち1位</th>
+                </tr>
+              </thead>
+              <tbody>
+                {shownRows.map((r) => (
+                  <tr key={r.id} className="border-b border-border/60">
+                    <td className="py-2 pr-2">
+                      <Link href={`/company/${r.id}`} className="hover:text-accent hover:underline">
+                        {nameOf(r.id)}
+                      </Link>
+                    </td>
+                    <td className="whitespace-nowrap py-2 pr-2 text-right tabular-nums">
+                      <span className="font-semibold">{r.topDays}日</span>
+                      <span className="text-muted"> / {r.days}日</span>
+                    </td>
+                    <td className="whitespace-nowrap py-2 text-right tabular-nums">{r.firstDays}日</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p className="mt-3 text-xs leading-relaxed text-muted">
+            「/ ○日」はその社の記録がある日数で、価格を公表していない日や当サイトが取得できなかった日は数えていません。記録が数えた日の半分に満たない社や、直近3日に記録が無い社は、割合が高くても上の「半分以上」には含めていません。同じ価格の社は同じ順位とし、3位と同額なら上位3社に数えています。一度でも上位3社に入った社を、入った割合の高い順に並べています。並びは公表価格の記録だけで決めていて、提携の有無は関係ありません。公表価格は品物を見る前の参考値で、実際の査定額の順位とは別です。
           </p>
         </section>
       )}
