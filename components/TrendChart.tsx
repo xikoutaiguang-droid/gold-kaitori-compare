@@ -65,8 +65,8 @@ export default function TrendChart({ points, unit = "円/g" }: { points: Point[]
       </svg>
       <div className="mt-2 flex items-baseline justify-between text-sm">
         <span className="text-muted">
-          期間: {first.value.toLocaleString()}〜{max.toLocaleString()}
-          {unit}(最安{min.toLocaleString()})
+          期間中の最高{max.toLocaleString()}・最安{min.toLocaleString()}
+          {unit}
         </span>
         <span className={`font-semibold tabular-nums ${diff >= 0 ? "text-accent-strong" : "text-foreground"}`}>
           {diff >= 0 ? "+" : ""}

@@ -8,11 +8,14 @@ import { measureTimingVsShop } from "@/lib/timingVsShop";
 import RelatedColumns from "@/components/RelatedColumns";
 import JsonLd from "@/components/JsonLd";
 import { priceDatasetJsonLd } from "@/lib/structuredData";
+import { measureTrendSummary } from "@/lib/trendSummary";
+import { formatPriceDay } from "@/lib/companies";
+import { PURITY_LABELS } from "@/lib/types";
 
 export const metadata: Metadata = {
   title: "金は今が売り時？買取相場の推移で確認する",
   description:
-    "金・貴金属の買取相場は日々変動します。このサイトを見始めてからの価格推移をグラフで確認しながら、売るタイミングを考えるための材料を提供します。投資助言ではありません。",
+    `金・貴金属の買取相場の推移を、当サイトが${getPriceHistory().recordingStartedAt.slice(0, 4)}年${Number(getPriceHistory().recordingStartedAt.slice(5, 7))}月から毎日記録している各社の公表買取価格の平均で示します。K24・K18・プラチナの最高値と最安値の日付、1週間ごとの値、売るタイミングを考えるための材料をまとめています。投資助言ではありません。`,
   alternates: { canonical: "/trend" },
 };
 
@@ -41,8 +44,8 @@ const faq = [
     a: "いいえ。当サイトは投資助言を行うものではなく、将来の価格を予測するものでもありません。あくまで過去の推移を確認する材料として提供しています。売却の判断はご自身の状況(急ぎで現金化したいか、長期保有できるか等)に基づいて行ってください。",
   },
   {
-    q: "グラフの期間が短いのはなぜですか？",
-    a: `当サイトでの日次記録は${getPriceHistory().recordingStartedAt}に開始したばかりのため、データが蓄積されるにはしばらく時間がかかります。継続してアクセスいただくことで、ご自身が見始めた日からの推移が確認できるようになります。`,
+    q: "いつからの記録ですか？",
+    a: `当サイトの日次記録は${getPriceHistory().recordingStartedAt}に始めたもので、それより前に遡ったデータは持っていません(最新は${getPriceHistory().entries.at(-1)?.date ?? "-"}、${getPriceHistory().entries.length}日分)。同じブラウザで2日以上ご覧いただくと、グラフで「あなたが見始めてから」の期間も選べます。`,
   },
   {
     q: "「予想」はどうやって出しているのですか？",
@@ -67,6 +70,10 @@ export default function TrendPage() {
   };
 
   const timing = measureTimingVsShop("k24");
+  const summary = measureTrendSummary();
+  const day = (d: string) => formatPriceDay(d) ?? d;
+  const sign = (v: number) => (v > 0 ? "+" : v < 0 ? "−" : "±");
+  const yen = (v: number) => Math.abs(Math.round(v)).toLocaleString("ja-JP");
 
   return (
     <div className="mx-auto max-w-2xl px-4 py-6 sm:py-10">
@@ -81,11 +88,101 @@ export default function TrendPage() {
       />
       <h1 className="font-serif-jp mb-2 text-xl font-semibold sm:text-2xl">金は今が売り時？</h1>
       <p className="mb-6 text-base text-muted">
-        買取相場は日々変動します。まずはこのサイトを見始めてからの価格推移を確認してみましょう。
+        買取相場は日々変動します。まずは当サイトが毎日記録している各社平均の推移を確認してみましょう。
         ※投資助言ではありません。将来の価格を保証・予測するものではない点にご注意ください。
       </p>
 
       <PersonalTrend history={history} />
+
+      {/* 検索から来た人の「金の買取相場はどう動いているか」に、HTMLの文字で答える。
+          グラフはクライアント部品なので、数字は表でも出しておく。 */}
+      {summary && (
+        <section className="mt-10">
+          <h2 className="font-serif-jp mb-3 text-lg font-semibold">
+            {summary.startDate.slice(0, 4)}年{day(summary.startDate)}から、買取相場はどう動いたか
+          </h2>
+          <p className="mb-4 text-sm leading-relaxed text-foreground/80">
+            当サイトが毎日記録している各社の公表買取価格の平均で、{day(summary.startDate)}から{day(summary.endDate)}までの{summary.days}日間を見ると、
+            {summary.purities
+              .map(
+                (s) =>
+                  `${PURITY_LABELS[s.purity]}は1gあたり${s.first.value.toLocaleString("ja-JP")}円から${s.last.value.toLocaleString("ja-JP")}円へ${sign(s.change)}${yen(s.change)}円(${sign(s.change)}${Math.abs(s.changePct * 100).toFixed(1)}%)`,
+              )
+              .join("、")}
+            でした。
+          </p>
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm">
+              <thead>
+                <tr className="border-b border-border text-left text-xs text-muted">
+                  <th className="py-2 font-medium">1gあたり</th>
+                  <th className="py-2 text-right font-medium">期間中の最高</th>
+                  <th className="py-2 text-right font-medium">期間中の最安</th>
+                  <th className="py-2 text-right font-medium">最新</th>
+                </tr>
+              </thead>
+              <tbody>
+                {summary.purities.map((s) => (
+                  <tr key={s.purity} className="border-b border-border/60">
+                    <td className="py-2">{PURITY_LABELS[s.purity]}</td>
+                    <td className="py-2 text-right tabular-nums">
+                      {s.high.value.toLocaleString("ja-JP")}円
+                      <span className="block text-xs text-muted">{day(s.high.date)}</span>
+                    </td>
+                    <td className="py-2 text-right tabular-nums">
+                      {s.low.value.toLocaleString("ja-JP")}円
+                      <span className="block text-xs text-muted">{day(s.low.date)}</span>
+                    </td>
+                    <td className="py-2 text-right tabular-nums font-semibold">
+                      {s.last.value.toLocaleString("ja-JP")}円
+                      <span className="block text-xs font-normal text-muted">{day(s.last.date)}</span>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+
+          <h3 className="mb-2 mt-6 text-base font-semibold">1週間ごとの値(各社平均・1gあたり)</h3>
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm">
+              <thead>
+                <tr className="border-b border-border text-left text-xs text-muted">
+                  <th className="py-2 font-medium">日付</th>
+                  {summary.purities.map((s) => (
+                    <th key={s.purity} className="py-2 text-right font-medium">
+                      {PURITY_LABELS[s.purity]}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {summary.weekly.map((w) => (
+                  <tr key={w.date} className="border-b border-border/60">
+                    <td className="whitespace-nowrap py-1.5">{day(w.date)}</td>
+                    {summary.purities.map((s) => (
+                      <td key={s.purity} className="py-1.5 text-right tabular-nums">
+                        {w.prices[s.purity] !== undefined ? `${w.prices[s.purity]!.toLocaleString("ja-JP")}円` : "—"}
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p className="mt-3 text-xs leading-relaxed text-muted">
+            どれも特定の1社の価格ではなく、その日に価格を公表していた掲載社の単純平均です。平均をとる社の数は日によって少し違います。実際に売るときの金額は店ごとに違い、同じ日でも店による差のほうが大きいことがあります(下の「待つのと、店を選び直すのと」)。純度ごとの今日の各社の価格は
+            <Link href="/price/k24" className="underline underline-offset-2 hover:text-accent">
+              K24
+            </Link>
+            ・
+            <Link href="/price/k18" className="underline underline-offset-2 hover:text-accent">
+              K18
+            </Link>
+            のページで比べられます。
+          </p>
+        </section>
+      )}
 
       {/* 「待つべきか」を考えに来た人には、待って得られる額と、
           今日店を選び直して得られる額を並べたものが直接の答えになる。 */}
