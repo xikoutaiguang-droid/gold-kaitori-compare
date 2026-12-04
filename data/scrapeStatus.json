@@ -1,7 +1,7 @@
 {
-  "ranAt": "2026-12-04T03:20:14.602Z",
-  "ok": 22,
-  "ng": 0,
+  "ranAt": "2026-12-04T14:58:27.797Z",
+  "ok": 21,
+  "ng": 1,
   "sources": [
     {
       "id": "otakaraya",
@@ -55,7 +55,7 @@
       "id": "kingram",
       "ok": true,
       "priceCount": 12,
-      "updatedAt": "2026-12-03",
+      "updatedAt": "2026-12-04",
       "warning": null
     },
     {
@@ -95,10 +95,9 @@
     },
     {
       "id": "takayama78",
-      "ok": true,
-      "priceCount": 2,
-      "updatedAt": "2026-12-04",
-      "warning": null
+      "ok": false,
+      "skipped": false,
+      "error": "takayama78: 価格を取得できませんでした(ページ構造が変わった可能性)"
     },
     {
       "id": "goldmrs",
@@ -170,7 +169,7 @@
       "id": "netoff",
       "ok": true,
       "priceCount": 8,
-      "updatedAt": "2026-12-03",
+      "updatedAt": "2026-12-04",
       "warning": null
     },
     {
