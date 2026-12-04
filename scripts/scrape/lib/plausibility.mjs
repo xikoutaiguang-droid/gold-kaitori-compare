@@ -97,6 +97,27 @@ const LEVEL_MIN_DAYS = 5;
 /** 今日の他社として数える、公表日の古さの上限(日)。止まっている社を混ぜない */
 const LEVEL_MAX_PEER_AGE_DAYS = 3;
 
+/**
+ * 1つの純度だけが桁違いに動いた取得を止める(2026-12-04に追加)。
+ *
+ * きっかけ: 2026-12-01 16:19Zの回で、ベストライフのK18が前回14,993円台から142,954円になり、
+ * 約10時間そのまま公開され、その日の各社平均(priceHistory.json)のK18も20,661円になった。
+ * 上の判定は「その社の純度ごとの変化率の中央値」を見るので、12純度のうち1つだけが
+ * 狂っても中央値はほとんど動かず、素通りしていた。
+ *
+ * そこで純度ごとに、前回からの変化がこの幅以上なら、その純度の今回の値を
+ * 他社(公表日が3日以内の社)の同じ純度の中央値と比べ、そこからも
+ * MAX_PURITY_LEVEL_PCT 以上離れていれば、その社の今回の取得をまるごと書き込まない。
+ * 日次の記録(9/4〜12/4、1〜3日あけの14,896件)で純度ごとの|変化率|を測ると、
+ * 99%点8.35%、99.9%点14.15%、最大はロデオドライブの銀 +28.6%(1gあたり数百円の値で、
+ * 小さな額の改定が大きな率になる)。50%は正当な動きを一度も止めず、桁ずれ(×10・÷10)や
+ * 別の単位の値を拾った場合は必ず止まる。
+ * 他社との比べを挟むのは、前回の値のほうが壊れていて、正しい値に戻った回を止めないため
+ * (12/02の142,954円→14,993円がそれ)。比べる他社が足りない純度は、止める側に倒す。
+ */
+const MAX_PURITY_JUMP_PCT = 50;
+const MAX_PURITY_LEVEL_PCT = 30;
+
 function median(values) {
   if (!values.length) return null;
   const a = [...values].sort((x, y) => x - y);
@@ -169,6 +190,33 @@ function changePct(before, after) {
 }
 
 /**
+ * 前回から MAX_PURITY_JUMP_PCT 以上動き、他社の同じ純度の中央値からも離れている純度。
+ * 見つからなければ空配列。
+ */
+function brokenPurities(companies, id, prevPrices, now) {
+  const target = companies.find((c) => c.id === id);
+  const peers = companies
+    .filter((c) => c.id !== id)
+    .filter((c) => {
+      const age = ageInDays(c.priceData?.updatedAt, now);
+      return age !== null && age <= LEVEL_MAX_PEER_AGE_DAYS;
+    })
+    .map((c) => c.priceData.prices);
+  const broken = [];
+  for (const [purity, v] of Object.entries(target?.priceData?.prices ?? {})) {
+    const prev = prevPrices?.[purity];
+    if (typeof v !== "number" || typeof prev !== "number" || prev <= 0) continue;
+    const jump = (v / prev - 1) * 100;
+    if (Math.abs(jump) < MAX_PURITY_JUMP_PCT) continue;
+    const others = peers.map((p) => p?.[purity]).filter((x) => typeof x === "number" && x > 0);
+    const level = others.length >= MIN_SAMPLE ? (v / median(others) - 1) * 100 : null;
+    if (level !== null && Math.abs(level) < MAX_PURITY_LEVEL_PCT) continue;
+    broken.push({ purity, prev, value: v, jump, level });
+  }
+  return broken;
+}
+
+/**
  * 怪しい更新を元に戻す。companies を直接書き換える。
  *
  * @param companies 取得結果を適用済みの配列
@@ -182,8 +230,37 @@ function changePct(before, after) {
 export function rejectImplausible(companies, before, options = {}) {
   const now = options.now ?? new Date();
 
+  // 1つの純度だけ桁違いの社を先に止める。市場の動きの材料にも入れない
+  const rejected = [];
+  if (!options.singleSource) {
+    for (const c of companies) {
+      const prev = before.get(c.id);
+      if (!prev) continue;
+      if (prev.updatedAt === c.priceData?.updatedAt && JSON.stringify(prev.prices) === JSON.stringify(c.priceData?.prices)) continue;
+      const broken = brokenPurities(companies, c.id, prev.prices, now);
+      if (broken.length === 0) continue;
+      c.priceData.prices = prev.prices;
+      c.priceData.updatedAt = prev.updatedAt;
+      rejected.push({
+        id: c.id,
+        reason:
+          broken
+            .map(
+              (b) =>
+                `${b.purity}が前回${b.prev.toLocaleString("ja-JP")}円から${b.value.toLocaleString("ja-JP")}円(${b.jump > 0 ? "+" : ""}${b.jump.toFixed(0)}%)` +
+                (b.level === null ? "(他社と比べられる社数が足りません)" : `、他社の中央値より${b.level > 0 ? "+" : ""}${b.level.toFixed(0)}%`),
+            )
+            .join("、") +
+          `。桁ずれや別の表を拾った可能性があるため書き込みませんでした。前回(${prev.updatedAt})の値を残しています。` +
+          `ページを見て正しければ、1社だけ実行すれば書き込めます。`,
+      });
+    }
+  }
+  const blocked = new Set(rejected.map((r) => r.id));
+
   const moves = new Map();
   for (const c of companies) {
+    if (blocked.has(c.id)) continue;
     const prev = before.get(c.id);
     if (!prev) continue;
     // 今回の取得で動いていない社は、市場の動きを決める材料にも判定対象にもしない
@@ -202,7 +279,6 @@ export function rejectImplausible(companies, before, options = {}) {
   // 決められないことと、調べなくてよいことは別なので、基準を切り替えて続ける。
   const canCompare = moves.size >= MIN_SAMPLE;
   const market = canCompare ? median([...moves.values()]) : null;
-  const rejected = [];
   const recovered = [];
   const history = Array.isArray(options.history) ? options.history : [];
 
