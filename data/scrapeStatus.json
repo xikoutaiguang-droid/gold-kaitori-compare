@@ -1,5 +1,5 @@
 {
-  "ranAt": "2026-12-04T18:27:36.143Z",
+  "ranAt": "2026-12-05T10:54:39.570Z",
   "ok": 21,
   "ng": 1,
   "sources": [
@@ -7,7 +7,7 @@
       "id": "otakaraya",
       "ok": true,
       "priceCount": 13,
-      "updatedAt": "2026-12-04",
+      "updatedAt": "2026-12-05",
       "warning": null
     },
     {
@@ -90,7 +90,7 @@
       "id": "manekiya",
       "ok": true,
       "priceCount": 13,
-      "updatedAt": "2026-12-04",
+      "updatedAt": "2026-12-05",
       "warning": null
     },
     {
@@ -110,21 +110,21 @@
       "id": "nexus13",
       "ok": true,
       "priceCount": 13,
-      "updatedAt": "2026-12-04",
+      "updatedAt": "2026-12-05",
       "warning": null
     },
     {
       "id": "ginzaya",
       "ok": true,
       "priceCount": 1,
-      "updatedAt": "2026-12-04",
+      "updatedAt": "2026-12-05",
       "warning": null
     },
     {
       "id": "okuraya",
       "ok": true,
       "priceCount": 6,
-      "updatedAt": "2026-12-04",
+      "updatedAt": "2026-12-05",
       "warning": null
     },
     {
@@ -155,14 +155,14 @@
       "id": "rodeodrive",
       "ok": true,
       "priceCount": 13,
-      "updatedAt": "2026-12-04",
+      "updatedAt": "2026-12-05",
       "warning": null
     },
     {
       "id": "refasta",
       "ok": true,
       "priceCount": 13,
-      "updatedAt": "2026-12-04",
+      "updatedAt": "2026-12-05",
       "warning": null
     },
     {
@@ -190,7 +190,7 @@
       "id": "sanoya",
       "ok": true,
       "priceCount": 9,
-      "updatedAt": "2026-12-04",
+      "updatedAt": "2026-12-05",
       "warning": null
     }
   ]
