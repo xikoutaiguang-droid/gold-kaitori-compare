@@ -2,6 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { KARAT_ORDER, measureKaratPricing, medianK24 } from "@/lib/karat";
 import { PURITY_LABELS } from "@/lib/types";
+import { PURITY_FINENESS } from "@/lib/units";
+import { getCompaniesUnfiltered } from "@/lib/companies";
+import { measureKaratStability, STABILITY_PURITIES, FIXED_TOLERANCE_PT, type PurityStability } from "@/lib/karatStability";
 import JsonLd from "@/components/JsonLd";
 import { articleJsonLd, columnBreadcrumb } from "@/lib/structuredData";
 import OtherColumns from "@/components/OtherColumns";
@@ -17,6 +20,28 @@ export function generateMetadata(): Metadata {
 }
 
 const pct = (v: number) => `${(v * 100).toFixed(1)}%`;
+/** すでに%の値(40.52など)を表示する */
+const pc = (v: number) => `${v.toFixed(1)}%`;
+const jaDay = (d: string) => {
+  const [y, m, day] = d.split("-").map(Number);
+  return `${y}年${m}月${day}日`;
+};
+
+/** 比が変わった社について、どう変わったかを一文で */
+function describeChange(p: PurityStability): string {
+  switch (p.kind) {
+    case "weekend":
+      return `土日の記録は${pc(p.weekend!)}、平日はおおむね${pc(p.weekday!)}`;
+    case "step": {
+      const s = p.steps![0];
+      return `${jaDay(s.date)}に${pc(s.from)}から${pc(s.to)}へ切り替え、その後は同じ`;
+    }
+    case "varies":
+      return `期間中${pc(p.min)}〜${pc(p.max)}のあいだで変化`;
+    default:
+      return "";
+  }
+}
 
 /** 刻印から分かること。数字は PURITY_FINENESS と同じ定義値を使う */
 const CHARACTER: Partial<Record<(typeof KARAT_ORDER)[number], string>> = {
@@ -45,6 +70,25 @@ export default function KaratAndPricePage() {
   const k18 = rows.find((r) => r.purity === "k18");
   const lowest = rows[rows.length - 1];
   const belowRows = rows.filter((r) => r.purity !== "k24" && r.gap < 0);
+  const stability = measureKaratStability();
+  const nameOf = (() => {
+    const m = new Map(getCompaniesUnfiltered().map((c) => [c.id, c.name]));
+    return (id: string) => m.get(id) ?? id;
+  })();
+  const k10s = stability?.summary.k10;
+  // 重さあたり一定額を引いているなら、K24が下がった今、K10の比はいくつになっているはずか
+  const k10Hypo =
+    stability && k10s && k10s.startMedian > 0
+      ? PURITY_FINENESS.k10 * 100 - (PURITY_FINENESS.k10 * 100 - k10s.startMedian) * (stability.k24First / stability.k24Last)
+      : null;
+  const changed = stability
+    ? stability.companies.flatMap((c) =>
+        STABILITY_PURITIES.flatMap((pu) => {
+          const p = c.byPurity[pu];
+          return p && p.kind !== "fixed" ? [{ id: c.id, p }] : [];
+        }),
+      )
+    : [];
 
   return (
     <div className="mx-auto max-w-2xl px-4 py-6 sm:py-10">
@@ -172,8 +216,108 @@ export default function KaratAndPricePage() {
         </figure>
         <p className="text-sm leading-relaxed text-foreground/80">
           この費用が、品物の重さに対してかかるのだとすれば、純度が低いほど取り出せる金は少なく、同じ手間に対して回収できる金属が減ります。そのぶん差し引く幅が広くなる、という説明は成り立ちます。ただしこれは表の形からの推測で、各社が費用の内訳を公表しているわけではありません。
+          {stability && "この推測は、各社の価格の毎日の記録で確かめられます。次の節で確かめました。"}
         </p>
       </section>
+
+      {/* 4.5 比は相場で変わるか */}
+      {stability && k10s && (
+        <section className="mb-10">
+          <h2 className="font-serif-jp mb-3 text-lg font-semibold">その割合は、相場が下がっても変わらないのか</h2>
+          <p className="mb-3 text-sm leading-relaxed text-foreground/80">
+            当サイトは各社の公表価格を毎日記録しています。{jaDay(stability.firstDate)}から{jaDay(stability.lastDate)}までに、K24の買取価格は掲載社の中央値で1gあたり{Math.round(stability.k24First).toLocaleString("ja-JP")}円から{Math.round(stability.k24Last).toLocaleString("ja-JP")}円へ、
+            <span className="font-semibold">{Math.abs(stability.k24ChangePct).toFixed(1)}%</span>
+            {stability.k24ChangePct < 0 ? "下がりました" : "上がりました"}。もし店が重さあたり決まった額を差し引いているなら、K24が動けば、K10などの「K24の何%か」も動くはずです。
+            {k10Hypo !== null && Math.abs(k10Hypo - k10s.startMedian) > FIXED_TOLERANCE_PT && (
+              <>
+                記録を始めたときのK10の割合(各社の中央値{pc(k10s.startMedian)})のまま差し引く額が変わらなければ、今は約{pc(k10Hypo)}になっている計算です。
+              </>
+            )}
+          </p>
+          <p className="mb-3 text-sm leading-relaxed text-foreground/80">
+            実際には、K10の価格を記録できた{k10s.counted}社のうち
+            <span className="font-semibold">{k10s.fixed}社は、期間中ずっと同じ割合</span>
+            でした(いちばん動いた社でも{k10s.maxFixedRange.toFixed(2)}ポイントで、1円未満の端数の分です)。K14は{stability.summary.k14.counted}社中{stability.summary.k14.fixed}社、K18は{stability.summary.k18.counted}社中{stability.summary.k18.fixed}社が同じです。
+            {k10s.fixed * 2 > k10s.counted && (
+              <>
+                少なくともこれらの店は、重さあたり決まった額を引くのではなく、
+                <span className="font-semibold">純度ごとに「K24の何%」という割合を決めて</span>
+                価格を出しているとみられます。前の節の推測は、多くの店には当てはまりませんでした。
+              </>
+            )}
+          </p>
+          <div className="mb-3 overflow-x-auto">
+            <table className="w-full border-collapse text-xs sm:text-sm">
+              <thead>
+                <tr className="border-b border-border text-left text-xs text-muted">
+                  <th className="py-2 pr-3 font-medium">店</th>
+                  {STABILITY_PURITIES.map((pu) => (
+                    <th key={pu} className="py-2 pr-3 text-right font-medium">
+                      {PURITY_LABELS[pu]}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {stability.companies.map((c) => (
+                  <tr key={c.id} className="border-b border-border/60">
+                    <td className="py-2 pr-3">
+                      <Link href={`/company/${c.id}`} className="hover:text-accent hover:underline">
+                        {nameOf(c.id)}
+                      </Link>
+                    </td>
+                    {STABILITY_PURITIES.map((pu) => {
+                      const p = c.byPurity[pu];
+                      return (
+                        <td key={pu} className="py-2 pr-3 text-right tabular-nums">
+                          {p ? (
+                            <>
+                              {pc(p.latest)}
+                              {p.kind !== "fixed" && <span className="text-accent-strong">*</span>}
+                            </>
+                          ) : (
+                            <span className="text-muted">—</span>
+                          )}
+                        </td>
+                      );
+                    })}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          {changed.length > 0 && (
+            <div className="mb-3 text-xs leading-relaxed text-muted">
+              <p className="mb-1">*の付いた割合は、期間中に変わったものです。</p>
+              <ul className="list-disc pl-5">
+                {changed.map(({ id, p }) => (
+                  <li key={`${id}-${p.purity}`}>
+                    {nameOf(id)}の{PURITY_LABELS[p.purity]}: {describeChange(p)}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+          <p className="mb-3 text-sm leading-relaxed text-foreground/80">
+            割合が店ごとにほぼ決まっているということは、K24で上位の店がK10やK14で順位を落とすのも、その日の偶然ではなく、店の決め方の違いだということです。K10やK14の品を売るなら、その純度の割合が高い店から当たるのが近道です。ただし実際の単価は「その店のK24の単価×割合」なので、割合が高くてもK24の単価が低ければ上位にはなりません。今日の単価の順位は
+            <Link href="/price/k10" className="underline underline-offset-2 hover:text-accent">
+              K10
+            </Link>
+            ・
+            <Link href="/price/k14" className="underline underline-offset-2 hover:text-accent">
+              K14
+            </Link>
+            ・
+            <Link href="/price/k18" className="underline underline-offset-2 hover:text-accent">
+              K18
+            </Link>
+            のページで見られます。
+          </p>
+          <p className="text-xs leading-relaxed text-muted">
+            割合は、同じ社が同じ日に公表したK24の価格で割ったもので、表は最新の記録の値をK10の割合が高い順に並べています(並びに提携の有無は関係ありません)。日付はその社が価格を公表した日です。記録が{28}日に満たない社と、最新の記録が7日より古い社(取得が止まっている社)は数えていません({stability.excluded}社)。割合の変わり方が{FIXED_TOLERANCE_PT}ポイント以内なら「同じ」としています。公表価格は品物を見る前の参考値で、実際の査定額とは別です。数字はページを作るたびに最新の記録から計算し直しています。
+          </p>
+        </section>
+      )}
 
       {/* 5. 使い方 */}
       <section className="mb-10">
@@ -192,6 +336,11 @@ export default function KaratAndPricePage() {
             店を比べるときは、自分の持っている純度の価格で比べてください。
             K24で上位の店が、K10でも上位とは限りません。
           </li>
+          {stability && k10s && k10s.fixed * 2 > k10s.counted && (
+            <li>
+              多くの店は、純度ごとの割合を相場にかかわらず決めています。K10やK14は、その純度の割合が高い店を選ぶと差が出ます。
+            </li>
+          )}
           <li>
             刻印が読めない、または刻印がない場合は、純度が確定しないため金額も出せません。その場合は査定で確認することになります。
           </li>
