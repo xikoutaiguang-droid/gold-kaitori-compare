@@ -1,5 +1,5 @@
 {
-  "ranAt": "2026-12-05T15:44:23.844Z",
+  "ranAt": "2026-12-05T18:28:31.914Z",
   "ok": 21,
   "ng": 1,
   "sources": [
@@ -162,7 +162,7 @@
       "id": "refasta",
       "ok": true,
       "priceCount": 13,
-      "updatedAt": "2026-12-05",
+      "updatedAt": "2026-12-06",
       "warning": null
     },
     {
