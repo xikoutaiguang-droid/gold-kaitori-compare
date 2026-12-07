@@ -42,10 +42,11 @@ export async function generateMetadata({
       `掲載${m.count}社の中央値は${yen(m.median)}円です。`
     : "";
 
+  const heading = config.heading ?? config.label;
   return {
-    title: `${config.label}の買取価格は今日いくら？ 掲載社の1gあたり比較`,
+    title: `${heading}の買取相場は今日いくら？ 掲載社の1gあたり比較`,
     description:
-      `${config.label}(${config.marks})の買取価格を、各社が公表している1gあたりの金額で比較します。${head}` +
+      `${heading}の買取相場を、各社が公表している1gあたりの金額で比較します(刻印は${config.marks})。${head}` +
       `重さを入れた概算と、どの店が何番目かまで分かります。`,
     alternates: { canonical: `/price/${config.slug}` },
   };
@@ -105,7 +106,7 @@ export default async function PurityPricePage({
         ])}
       />
       <h1 className="font-serif-jp mb-2 text-xl font-semibold sm:text-2xl">
-        {config.label}の買取価格は今日いくら？
+        {config.heading ?? config.label}の買取価格は<span className="inline-block">今日いくら？</span>
       </h1>
       <p className="mb-6 text-base leading-relaxed text-muted">{config.intro}</p>
 
