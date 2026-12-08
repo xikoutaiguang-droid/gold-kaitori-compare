@@ -1,5 +1,5 @@
 {
-  "ranAt": "2026-12-08T18:44:36.464Z",
+  "ranAt": "2026-12-08T21:38:05.811Z",
   "ok": 21,
   "ng": 1,
   "sources": [
@@ -21,7 +21,7 @@
       "id": "kaitori-daikichi",
       "ok": false,
       "skipped": false,
-      "error": "https://www.kaitori-daikichi.jp/list_gold/today_gold.json を 5回試して取得できませんでした: 503 Service Temporarily Unavailable / 503 Service Temporarily Unavailable / 503 Service Temporarily Unavailable / 503 Service Temporarily Unavailable / 503 Service Temporarily Unavailable"
+      "error": "https://www.kaitori-daikichi.jp/list_gold/today_gold.json を 1回試して取得できませんでした: 403 Forbidden"
     },
     {
       "id": "e-daikoku",
