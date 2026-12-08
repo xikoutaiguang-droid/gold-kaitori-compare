@@ -15,6 +15,7 @@ import { PURITY_LABELS } from "@/lib/types";
 import type { Purity } from "@/lib/types";
 import { measureSpread, getMeasuredOn } from "@/lib/spread";
 import { measureShopChoice } from "@/lib/shopChoice";
+import { measurePurityRankMatrix, MATRIX_PURITIES, TOP_N } from "@/lib/purityRankMatrix";
 
 // 「金 買取 比較」で来た人に、表を眺める前に「比べると何円変わるのか」を先に渡す。
 // 数字は本文に書かず、毎ビルド今日の公表値から測る(lib/spread.ts と同じ方針)。
@@ -34,7 +35,7 @@ function jaDate(iso: string): string {
 export const metadata: Metadata = {
   title: "金・貴金属買取相場比較｜純度・地域別に主要買取店の価格を一覧比較",
   description:
-    "おたからや・買取大吉・ジュエルカフェなど主要な金・貴金属買取店の1gあたり買取参考価格を、純度(K24〜K9)と対応地域で絞り込んで比較できます。毎日更新の相場一覧です。",
+    "おたからや・買取大吉・ジュエルカフェなど主要な金・貴金属買取店の1gあたり買取参考価格を、純度(K24〜K9)と対応地域で絞り込んで比較できます。24金・18金・プラチナで高い店が同じかを、店ごとの順位表でも確かめられます。毎日更新の相場一覧です。",
   alternates: { canonical: "/compare" },
 };
 
@@ -99,6 +100,8 @@ export default function ComparePage() {
       <CompanyTable companies={companies} />
 
       <SpreadSummary />
+
+      <PurityRankSection />
 
       <section className="mt-12 border-t border-border pt-8">
         <h2 className="font-serif-jp mb-3 text-lg font-semibold">買取店ごとに見る</h2>
@@ -228,6 +231,108 @@ function SpreadSummary() {
         <Link href="/column/how-to-choose" className="text-accent-strong hover:underline">
           1位の入れ替わりと口コミの関係 →
         </Link>
+      </p>
+    </section>
+  );
+}
+
+const SHORT_LABELS: Partial<Record<Purity, string>> = {
+  k24: "24金",
+  k18: "18金",
+  k14: "14金",
+  k10: "10金",
+  pt900: "Pt900",
+};
+
+const PURITY_SLUGS: Partial<Record<Purity, string>> = {
+  k24: "k24",
+  k18: "k18",
+  k14: "k14",
+  k10: "k10",
+  pt900: "pt900",
+};
+
+/**
+ * 「24金で高い店は、18金やプラチナでも高いのか」。
+ * 比較表は純度を1つ選んで並べるので、純度の違う品をいくつか持っている人は
+ * 表を切り替えながら覚えておくしかなかった。社ごとの純度別の順位を1つの表にする。
+ */
+function PurityRankSection() {
+  const m = measurePurityRankMatrix();
+  if (!m) return null;
+  const measuredOn = getMeasuredOn();
+  const leaderText = MATRIX_PURITIES.map(
+    (p) => `${SHORT_LABELS[p]}が${(m.leaders[p] ?? []).join("・")}`,
+  ).join("、");
+
+  return (
+    <section className="mt-10 border-t border-border pt-8">
+      <h2 className="font-serif-jp mb-3 text-lg font-semibold">24金で高い店は、18金やプラチナでも高いのか</h2>
+      <p className="mb-4 text-sm leading-relaxed text-foreground/80">
+        {measuredOn ? `${jaDate(measuredOn)}までに各社が公表した` : "各社が公表している"}
+        1gあたりの価格で、店ごとに純度別の順位(数字が小さいほど高い)を並べました。同じ価格は同じ順位にしています。色の付いたマスは{TOP_N}
+        位以内、「—」はその純度の価格を公表していないか、公表日が古くて比較から外している店です。並びは24金の順位で、提携の有無は関係ありません。
+      </p>
+      <div className="overflow-x-auto">
+        <table className="w-full min-w-[20rem] text-sm">
+          <thead>
+            <tr className="border-b border-border text-left text-muted">
+              <th className="py-2 pr-2 font-medium">買取店</th>
+              {MATRIX_PURITIES.map((p) => (
+                <th key={p} className="whitespace-nowrap py-2 pl-1 text-right font-medium">
+                  <Link href={`/price/${PURITY_SLUGS[p]}`} className="hover:underline">
+                    {SHORT_LABELS[p]}
+                  </Link>
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {m.rows.map((r) => (
+              <tr key={r.id} className="border-b border-border/60">
+                <td className="py-1.5 pr-2">
+                  <Link href={`/company/${r.id}`} className="hover:underline">
+                    {r.name}
+                  </Link>
+                </td>
+                {MATRIX_PURITIES.map((p) => {
+                  const rank = r.ranks[p];
+                  const top = rank !== undefined && rank <= TOP_N;
+                  return (
+                    <td
+                      key={p}
+                      className={`py-1.5 pl-1 pr-1 text-right tabular-nums ${top ? "bg-accent-soft font-semibold text-accent-strong" : ""}`}
+                    >
+                      {rank === undefined ? "—" : rank}
+                    </td>
+                  );
+                })}
+              </tr>
+            ))}
+            <tr className="text-muted">
+              <td className="py-1.5 pr-2 text-xs">比べた社数</td>
+              {MATRIX_PURITIES.map((p) => (
+                <td key={p} className="whitespace-nowrap py-1.5 pl-1 text-right text-xs tabular-nums">
+                  {m.field[p]}社
+                </td>
+              ))}
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p className="mt-4 text-sm leading-relaxed text-foreground/80">
+        1位の店は、{leaderText}で、5つの純度で{m.distinctLeaders}社に分かれました。5つの純度すべての価格を出している
+        {m.fullCoverage}社のうち、すべてで{TOP_N}位以内に入った店は
+        {m.allTop.length === 0 ? "ありませんでした" : `${m.allTop.join("・")}の${m.allTop.length}社でした`}。
+        {m.widest && m.widest.worst - m.widest.best >= 5 && (
+          <>
+            同じ店でも、{m.widest.name}は{SHORT_LABELS[m.widest.bestPurity]}で{m.widest.best}位、
+            {SHORT_LABELS[m.widest.worstPurity]}で{m.widest.worst}位でした。
+          </>
+        )}
+      </p>
+      <p className="mt-3 text-sm leading-relaxed text-foreground/80">
+        純度の違う品をまとめて売るときは、「24金で1位の店」に全部を持ち込む前に、それぞれの品の純度の列で順位を見てください。金額の大きい品の純度で上位の店から当たり、ほかの品はその店の順位がどのくらいかを確かめる、という順番が手早いです。分けて売るか1社にまとめるかは、品ごとの差額と、交通費や送料などの手間を比べて決めてください(表は公表されている参考価格の順位で、実際の査定額は品物の状態や手数料で変わります)。
       </p>
     </section>
   );
