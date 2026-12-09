@@ -1,5 +1,5 @@
 {
-  "ranAt": "2026-12-09T15:04:14.638Z",
+  "ranAt": "2026-12-09T21:13:01.992Z",
   "ok": 21,
   "ng": 1,
   "sources": [
@@ -14,7 +14,7 @@
       "id": "komehyo",
       "ok": true,
       "priceCount": 13,
-      "updatedAt": "2026-12-09",
+      "updatedAt": "2026-12-10",
       "warning": null
     },
     {
