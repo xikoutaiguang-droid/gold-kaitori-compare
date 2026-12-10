@@ -131,6 +131,6 @@ export const COLUMNS: ColumnEntry[] = [
   {
     href: "/column/estate-cleanup",
     title: "遺品整理・生前整理で貴金属を手放すときの心構え",
-    desc: "気持ちの整理から実務的な注意点まで",
+    desc: "相続人が複数いるときの決まりと、純度の混ざった品を1社にまとめると分けて売るより何%下がるか",
   },
 ];
