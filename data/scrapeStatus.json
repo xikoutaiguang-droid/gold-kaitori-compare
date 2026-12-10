@@ -1,7 +1,7 @@
 {
-  "ranAt": "2026-12-09T21:13:01.992Z",
-  "ok": 21,
-  "ng": 1,
+  "ranAt": "2026-12-10T00:37:59.520Z",
+  "ok": 13,
+  "ng": 9,
   "sources": [
     {
       "id": "otakaraya",
@@ -52,17 +52,15 @@
     },
     {
       "id": "kingram",
-      "ok": true,
-      "priceCount": 12,
-      "updatedAt": "2026-12-09",
-      "warning": null
+      "ok": false,
+      "skipped": false,
+      "error": "https://kingram.jp/lineup/goldplatinum/gold/ を 5回試して取得できませんでした: fetch failed (UND_ERR_CONNECT_TIMEOUT: Connect Timeout Error (attempted address: kingram.jp:443, timeout: 10000ms)) / fetch failed (UND_ERR_CONNECT_TIMEOUT: Connect Timeout Error (attempted address: kingram.jp:443, timeout: 10000ms)) / fetch failed (UND_ERR_CONNECT_TIMEOUT: Connect Timeout Error (attempted address: kingram.jp:443, timeout: 10000ms)) / fetch failed (UND_ERR_CONNECT_TIMEOUT: Connect Timeout Error (attempted address: kingram.jp:443, timeout: 10000ms)) / fetch failed (UND_ERR_CONNECT_TIMEOUT: Connect Timeout Error (attempted address: kingram.jp:443, timeout: 10000ms))"
     },
     {
       "id": "best-life",
-      "ok": true,
-      "priceCount": 12,
-      "updatedAt": "2026-12-10",
-      "warning": null
+      "ok": false,
+      "skipped": false,
+      "error": "https://e-kaitori.jp/kaitori/gold/ を 5回試して取得できませんでした: fetch failed (UND_ERR_CONNECT_TIMEOUT: Connect Timeout Error (attempted address: e-kaitori.jp:443, timeout: 10000ms)) / fetch failed (UND_ERR_CONNECT_TIMEOUT: Connect Timeout Error (attempted address: e-kaitori.jp:443, timeout: 10000ms)) / fetch failed (UND_ERR_CONNECT_TIMEOUT: Connect Timeout Error (attempted address: e-kaitori.jp:443, timeout: 10000ms)) / fetch failed (UND_ERR_CONNECT_TIMEOUT: Connect Timeout Error (attempted address: e-kaitori.jp:443, timeout: 10000ms)) / fetch failed (UND_ERR_CONNECT_TIMEOUT: Connect Timeout Error (attempted address: e-kaitori.jp:443, timeout: 10000ms))"
     },
     {
       "id": "brand-revalue",
@@ -73,10 +71,9 @@
     },
     {
       "id": "gem-sigma",
-      "ok": true,
-      "priceCount": 12,
-      "updatedAt": "2026-12-10",
-      "warning": null
+      "ok": false,
+      "skipped": false,
+      "error": "https://gem-sigma.com/gold/gold/ を 5回試して取得できませんでした: fetch failed (UND_ERR_CONNECT_TIMEOUT: Connect Timeout Error (attempted address: gem-sigma.com:443, timeout: 10000ms)) / fetch failed (UND_ERR_CONNECT_TIMEOUT: Connect Timeout Error (attempted address: gem-sigma.com:443, timeout: 10000ms)) / fetch failed (UND_ERR_CONNECT_TIMEOUT: Connect Timeout Error (attempted address: gem-sigma.com:443, timeout: 10000ms)) / fetch failed (UND_ERR_CONNECT_TIMEOUT: Connect Timeout Error (attempted address: gem-sigma.com:443, timeout: 10000ms)) / fetch failed (UND_ERR_CONNECT_TIMEOUT: Connect Timeout Error (attempted address: gem-sigma.com:443, timeout: 10000ms))"
     },
     {
       "id": "galleryrare",
@@ -87,10 +84,9 @@
     },
     {
       "id": "manekiya",
-      "ok": true,
-      "priceCount": 13,
-      "updatedAt": "2026-12-09",
-      "warning": null
+      "ok": false,
+      "skipped": false,
+      "error": "https://manekiya.shop/rate を 5回試して取得できませんでした: fetch failed (UND_ERR_CONNECT_TIMEOUT: Connect Timeout Error (attempted address: manekiya.shop:443, timeout: 10000ms)) / fetch failed (UND_ERR_CONNECT_TIMEOUT: Connect Timeout Error (attempted address: manekiya.shop:443, timeout: 10000ms)) / fetch failed (UND_ERR_CONNECT_TIMEOUT: Connect Timeout Error (attempted address: manekiya.shop:443, timeout: 10000ms)) / fetch failed (UND_ERR_CONNECT_TIMEOUT: Connect Timeout Error (attempted address: manekiya.shop:443, timeout: 10000ms)) / fetch failed (UND_ERR_CONNECT_TIMEOUT: Connect Timeout Error (attempted address: manekiya.shop:443, timeout: 10000ms))"
     },
     {
       "id": "takayama78",
@@ -115,17 +111,15 @@
     },
     {
       "id": "ginzaya",
-      "ok": true,
-      "priceCount": 1,
-      "updatedAt": "2026-12-09",
-      "warning": null
+      "ok": false,
+      "skipped": false,
+      "error": "https://www.ginzaya.co.jp/items/gold/ を 5回試して取得できませんでした: fetch failed (UND_ERR_CONNECT_TIMEOUT: Connect Timeout Error (attempted address: www.ginzaya.co.jp:443, timeout: 10000ms)) / fetch failed (UND_ERR_CONNECT_TIMEOUT: Connect Timeout Error (attempted address: www.ginzaya.co.jp:443, timeout: 10000ms)) / fetch failed (UND_ERR_CONNECT_TIMEOUT: Connect Timeout Error (attempted address: www.ginzaya.co.jp:443, timeout: 10000ms)) / fetch failed (UND_ERR_CONNECT_TIMEOUT: Connect Timeout Error (attempted address: www.ginzaya.co.jp:443, timeout: 10000ms)) / fetch failed (UND_ERR_CONNECT_TIMEOUT: Connect Timeout Error (attempted address: www.ginzaya.co.jp:443, timeout: 10000ms))"
     },
     {
       "id": "okuraya",
-      "ok": true,
-      "priceCount": 6,
-      "updatedAt": "2026-12-08",
-      "warning": null
+      "ok": false,
+      "skipped": false,
+      "error": "https://okuraya.jp/ を 5回試して取得できませんでした: fetch failed (UND_ERR_CONNECT_TIMEOUT: Connect Timeout Error (attempted address: okuraya.jp:443, timeout: 10000ms)) / fetch failed (UND_ERR_CONNECT_TIMEOUT: Connect Timeout Error (attempted address: okuraya.jp:443, timeout: 10000ms)) / fetch failed (UND_ERR_CONNECT_TIMEOUT: Connect Timeout Error (attempted address: okuraya.jp:443, timeout: 10000ms)) / fetch failed (UND_ERR_CONNECT_TIMEOUT: Connect Timeout Error (attempted address: okuraya.jp:443, timeout: 10000ms)) / fetch failed (UND_ERR_CONNECT_TIMEOUT: Connect Timeout Error (attempted address: okuraya.jp:443, timeout: 10000ms))"
     },
     {
       "id": "brandoff",
@@ -153,10 +147,9 @@
     },
     {
       "id": "rodeodrive",
-      "ok": true,
-      "priceCount": 13,
-      "updatedAt": "2026-12-09",
-      "warning": null
+      "ok": false,
+      "skipped": false,
+      "error": "https://kaitori.rodeodrive.co.jp/gold/ を 5回試して取得できませんでした: fetch failed (UND_ERR_CONNECT_TIMEOUT: Connect Timeout Error (attempted address: kaitori.rodeodrive.co.jp:443, timeout: 10000ms)) / fetch failed (UND_ERR_CONNECT_TIMEOUT: Connect Timeout Error (attempted address: kaitori.rodeodrive.co.jp:443, timeout: 10000ms)) / fetch failed (UND_ERR_CONNECT_TIMEOUT: Connect Timeout Error (attempted address: kaitori.rodeodrive.co.jp:443, timeout: 10000ms)) / fetch failed (UND_ERR_CONNECT_TIMEOUT: Connect Timeout Error (attempted address: kaitori.rodeodrive.co.jp:443, timeout: 10000ms)) / fetch failed (UND_ERR_CONNECT_TIMEOUT: Connect Timeout Error (attempted address: kaitori.rodeodrive.co.jp:443, timeout: 10000ms))"
     },
     {
       "id": "refasta",
@@ -174,10 +167,9 @@
     },
     {
       "id": "goldplaza",
-      "ok": true,
-      "priceCount": 12,
-      "updatedAt": "2026-12-09",
-      "warning": null
+      "ok": false,
+      "skipped": false,
+      "error": "https://goldplaza.jp/gold/rate を 5回試して取得できませんでした: fetch failed (UND_ERR_CONNECT_TIMEOUT: Connect Timeout Error (attempted address: goldplaza.jp:443, timeout: 10000ms)) / fetch failed (UND_ERR_CONNECT_TIMEOUT: Connect Timeout Error (attempted address: goldplaza.jp:443, timeout: 10000ms)) / fetch failed (UND_ERR_CONNECT_TIMEOUT: Connect Timeout Error (attempted address: goldplaza.jp:443, timeout: 10000ms)) / fetch failed (UND_ERR_CONNECT_TIMEOUT: Connect Timeout Error (attempted address: goldplaza.jp:443, timeout: 10000ms)) / fetch failed (UND_ERR_CONNECT_TIMEOUT: Connect Timeout Error (attempted address: goldplaza.jp:443, timeout: 10000ms))"
     },
     {
       "id": "brandcom",
