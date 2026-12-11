@@ -1,5 +1,5 @@
 {
-  "ranAt": "2026-12-11T02:57:40.417Z",
+  "ranAt": "2026-12-11T18:22:46.788Z",
   "ok": 21,
   "ng": 1,
   "sources": [
@@ -14,7 +14,7 @@
       "id": "komehyo",
       "ok": true,
       "priceCount": 13,
-      "updatedAt": "2026-12-11",
+      "updatedAt": "2026-12-12",
       "warning": null
     },
     {
@@ -47,28 +47,28 @@
       "id": "kaitori-elite",
       "ok": true,
       "priceCount": 8,
-      "updatedAt": "2026-12-11",
+      "updatedAt": "2026-12-12",
       "warning": null
     },
     {
       "id": "kingram",
       "ok": true,
       "priceCount": 12,
-      "updatedAt": "2026-12-10",
+      "updatedAt": "2026-12-11",
       "warning": null
     },
     {
       "id": "best-life",
       "ok": true,
       "priceCount": 12,
-      "updatedAt": "2026-12-11",
+      "updatedAt": "2026-12-12",
       "warning": null
     },
     {
       "id": "brand-revalue",
       "ok": true,
       "priceCount": 8,
-      "updatedAt": "2026-12-11",
+      "updatedAt": "2026-12-12",
       "warning": null
     },
     {
@@ -99,7 +99,7 @@
       "updatedAt": "2026-12-11",
       "warning": null,
       "rejected": true,
-      "rejectReason": "この社だけ-12.3%動きました(同じ日の他社は-3.1%)。差が9.2%あり、別の表を拾った可能性があるため書き込みませんでした。前回(2026-12-10)の値を残しています。(他社に対する位置も、いつもより-8.8%ずれています)"
+      "rejectReason": "-12.3%動きました。この回に動いた社が1社しか無く(5社必要)、市場がどう動いたかを決められないため、幅そのもので判定しています(6%まで)。前回(2026-12-10)の値を残しています。ページを見て正しければ、1社だけ実行すれば書き込めます。(他社に対する位置も、いつもより-8.3%ずれています)"
     },
     {
       "id": "goldmrs",
@@ -171,7 +171,7 @@
       "id": "netoff",
       "ok": true,
       "priceCount": 8,
-      "updatedAt": "2026-12-09",
+      "updatedAt": "2026-12-11",
       "warning": null
     },
     {
