@@ -1,5 +1,5 @@
 {
-  "ranAt": "2026-12-10T22:56:54.272Z",
+  "ranAt": "2026-12-11T02:57:40.417Z",
   "ok": 21,
   "ng": 1,
   "sources": [
@@ -7,7 +7,7 @@
       "id": "otakaraya",
       "ok": true,
       "priceCount": 13,
-      "updatedAt": "2026-12-10",
+      "updatedAt": "2026-12-11",
       "warning": null
     },
     {
@@ -33,14 +33,14 @@
       "id": "nanboya",
       "ok": true,
       "priceCount": 13,
-      "updatedAt": "2026-12-10",
+      "updatedAt": "2026-12-11",
       "warning": null
     },
     {
       "id": "jewel-cafe",
       "ok": true,
       "priceCount": 5,
-      "updatedAt": "2026-12-10",
+      "updatedAt": "2026-12-11",
       "warning": null
     },
     {
@@ -82,22 +82,24 @@
       "id": "galleryrare",
       "ok": true,
       "priceCount": 12,
-      "updatedAt": "2026-12-10",
+      "updatedAt": "2026-12-11",
       "warning": null
     },
     {
       "id": "manekiya",
       "ok": true,
       "priceCount": 13,
-      "updatedAt": "2026-12-10",
+      "updatedAt": "2026-12-11",
       "warning": null
     },
     {
       "id": "takayama78",
       "ok": true,
       "priceCount": 2,
-      "updatedAt": "2026-12-10",
-      "warning": null
+      "updatedAt": "2026-12-11",
+      "warning": null,
+      "rejected": true,
+      "rejectReason": "この社だけ-12.3%動きました(同じ日の他社は-3.1%)。差が9.2%あり、別の表を拾った可能性があるため書き込みませんでした。前回(2026-12-10)の値を残しています。(他社に対する位置も、いつもより-8.8%ずれています)"
     },
     {
       "id": "goldmrs",
@@ -110,7 +112,7 @@
       "id": "nexus13",
       "ok": true,
       "priceCount": 13,
-      "updatedAt": "2026-12-10",
+      "updatedAt": "2026-12-11",
       "warning": null
     },
     {
@@ -124,7 +126,7 @@
       "id": "okuraya",
       "ok": true,
       "priceCount": 6,
-      "updatedAt": "2026-12-10",
+      "updatedAt": "2026-12-11",
       "warning": null
     },
     {
@@ -155,14 +157,14 @@
       "id": "rodeodrive",
       "ok": true,
       "priceCount": 13,
-      "updatedAt": "2026-12-10",
+      "updatedAt": "2026-12-11",
       "warning": null
     },
     {
       "id": "refasta",
       "ok": true,
       "priceCount": 13,
-      "updatedAt": "2026-12-10",
+      "updatedAt": "2026-12-11",
       "warning": null
     },
     {
@@ -176,7 +178,7 @@
       "id": "goldplaza",
       "ok": true,
       "priceCount": 12,
-      "updatedAt": "2026-12-10",
+      "updatedAt": "2026-12-11",
       "warning": null
     },
     {
@@ -190,7 +192,7 @@
       "id": "sanoya",
       "ok": true,
       "priceCount": 9,
-      "updatedAt": "2026-12-10",
+      "updatedAt": "2026-12-11",
       "warning": null
     }
   ]
