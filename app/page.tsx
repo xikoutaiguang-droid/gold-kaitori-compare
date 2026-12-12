@@ -14,6 +14,7 @@ import RegionLinks from "@/components/RegionLinks";
 import CompanyLinks from "@/components/CompanyLinks";
 import PurityLinks from "@/components/PurityLinks";
 import RemoteBuyers from "@/components/RemoteBuyers";
+import TodayMarketSummary from "@/components/TodayMarketSummary";
 import { remoteBuyers } from "@/lib/services";
 import { PURITY_LABELS } from "@/lib/types";
 
@@ -45,7 +46,8 @@ export function generateMetadata(): Metadata {
     .filter((c): c is NonNullable<typeof c> => Boolean(c) && c!.priceData.prices.k24 !== undefined)
     .map((c) => c.name);
 
-  const title = `金・プラチナ買取 今日の${priced}社の価格と順位`;
+  // 「金 買取 相場」で探されているのに、タイトルに「相場」が無かった(h1にはある)
+  const title = `金・プラチナの買取相場 今日の${priced}社の価格と順位`;
   const description =
     (featured.length ? `${featured.join("・")}など` : "") +
     `${priced}社の今日の買取価格を1gあたりで比較。` +
@@ -107,6 +109,10 @@ export default function Home() {
           今日の数字が下がる。2日前にそれを測って直したばかり。
           2回目以降の訪問では「前回見た日からの差」に変わる。 */}
       <MarketChange history={getPriceHistory()} />
+
+      {/* カードは上位数社だけなので、「今日の相場はいくらか」への答え(中央値と最高値)を
+          文章と表で出す。「金 買取 相場」で来た人がそのまま読めるように。 */}
+      <TodayMarketSummary />
 
       {/* 価格を見たあとに残る「で、どこに持っていくのか」への答え。
           近くに店が無い人には、順位の1位が答えにならない。
