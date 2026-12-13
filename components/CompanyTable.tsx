@@ -261,6 +261,11 @@ export default function CompanyTable({
                     // 左の社名・評価の領域を51pxまで潰して文字をはみ出させていた。
                     // 価格だけを右に置き、比較はカード幅いっぱいの別行に出す。
                     <p className="text-lg font-semibold tabular-nums">{value.toLocaleString()}円</p>
+                  ) : c.priceData.staleDays !== undefined ? (
+                    // 公表しているのに取得が止まって順位から外した社(lib/companies.ts)。
+                    // 価格を捨てているので otherPurities も空になり、以前はここで
+                    // 「公式に価格表示なし」と出て、未公表と取り違えて見えていた。
+                    <p className="text-sm text-muted">取得データが古く保留</p>
                   ) : otherPurities.length === 0 ? (
                     <p className="text-sm text-muted">公式に価格表示なし</p>
                   ) : (

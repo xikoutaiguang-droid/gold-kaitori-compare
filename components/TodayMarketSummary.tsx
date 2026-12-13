@@ -31,7 +31,7 @@ export default function TodayMarketSummary() {
   if (!rows.length) return null;
 
   // 最高値の社が、取得が止まっていて数日前の値のまま並んでいることがある(順位からは
-  // 相場が3%動くまで外さない規則)。「今日」の値に見えないよう、その社の公表日を添える。
+  // 相場が2%動くまで外さない規則)。「今日」の値に見えないよう、その社の公表日を添える。
   const latest = getMeasuredOn();
   const companies = getCompanies();
   const dateOf = (name: string) => companies.find((c) => c.name === name)?.priceData.updatedAt;

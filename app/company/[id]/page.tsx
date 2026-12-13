@@ -87,8 +87,13 @@ export async function generateMetadata({
       `${day ? `${day}時点の` : ""}${PURITY_LABELS[headlinePurity as Purity]}の買取参考価格は1gあたり${headlinePrice.toLocaleString("ja-JP")}円` +
       `${s ? `(掲載${s.total}社中${s.rank}位)` : ""}。` +
       `${alsoList}もまとめています。`
-    : `${company.name}は1gあたりの買取価格を公開していないため、当サイトでは価格を掲載していません。` +
-      `${alsoList}と、価格を公開している買取店との比較へのご案内をまとめています。`;
+    : company.priceData.staleDays !== undefined
+      ? // 公表しているのに、取得が止まって順位から外している社(買取大吉 2026-12、
+        // ゴールドミセス 2026-11〜)。「公開していない」と書くと事実と違う。
+        `${company.name}は1gあたりの買取価格を公表していますが、当サイトで最新の値を取得できていないため、いまは順位を出していません。` +
+        `最新の価格は${company.name}の公式サイトでご確認ください。${alsoList}をまとめています。`
+      : `${company.name}は1gあたりの買取価格を公開していないため、当サイトでは価格を掲載していません。` +
+        `${alsoList}と、価格を公開している買取店との比較へのご案内をまとめています。`;
 
   // 検索されている言い方に合わせる。Search Console で各社ページに付いている
   // クエリは「ネクサス 金相場」「おたからや 金相場」「コメ兵 金買取価格 今日」の形が
