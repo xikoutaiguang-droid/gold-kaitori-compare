@@ -1,7 +1,7 @@
 {
-  "ranAt": "2026-12-13T01:39:03.625Z",
-  "ok": 21,
-  "ng": 1,
+  "ranAt": "2026-12-13T16:13:50.523Z",
+  "ok": 20,
+  "ng": 2,
   "sources": [
     {
       "id": "otakaraya",
@@ -14,7 +14,7 @@
       "id": "komehyo",
       "ok": true,
       "priceCount": 13,
-      "updatedAt": "2026-12-13",
+      "updatedAt": "2026-12-14",
       "warning": null
     },
     {
@@ -47,7 +47,7 @@
       "id": "kaitori-elite",
       "ok": true,
       "priceCount": 8,
-      "updatedAt": "2026-12-13",
+      "updatedAt": "2026-12-14",
       "warning": null
     },
     {
@@ -61,21 +61,21 @@
       "id": "best-life",
       "ok": true,
       "priceCount": 12,
-      "updatedAt": "2026-12-13",
+      "updatedAt": "2026-12-14",
       "warning": null
     },
     {
       "id": "brand-revalue",
       "ok": true,
       "priceCount": 8,
-      "updatedAt": "2026-12-13",
+      "updatedAt": "2026-12-14",
       "warning": null
     },
     {
       "id": "gem-sigma",
       "ok": true,
       "priceCount": 12,
-      "updatedAt": "2026-12-11",
+      "updatedAt": "2026-12-14",
       "warning": null
     },
     {
@@ -183,10 +183,9 @@
     },
     {
       "id": "brandcom",
-      "ok": true,
-      "priceCount": 13,
-      "updatedAt": "2026-12-09",
-      "warning": null
+      "ok": false,
+      "skipped": false,
+      "error": "https://brandcom.co.jp/kikinzoku/gold-kaitori/ を 5回試して取得できませんでした: fetch failed (UND_ERR_CONNECT_TIMEOUT: Connect Timeout Error (attempted address: brandcom.co.jp:443, timeout: 10000ms)) / fetch failed (UND_ERR_CONNECT_TIMEOUT: Connect Timeout Error (attempted address: brandcom.co.jp:443, timeout: 10000ms)) / fetch failed (UND_ERR_CONNECT_TIMEOUT: Connect Timeout Error (attempted address: brandcom.co.jp:443, timeout: 10000ms)) / fetch failed (UND_ERR_CONNECT_TIMEOUT: Connect Timeout Error (attempted address: brandcom.co.jp:443, timeout: 10000ms)) / fetch failed (UND_ERR_CONNECT_TIMEOUT: Connect Timeout Error (attempted address: brandcom.co.jp:443, timeout: 10000ms))"
     },
     {
       "id": "sanoya",
