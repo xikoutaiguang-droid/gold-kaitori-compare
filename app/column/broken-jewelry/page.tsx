@@ -3,6 +3,8 @@ import Link from "next/link";
 import JsonLd from "@/components/JsonLd";
 import OtherColumns from "@/components/OtherColumns";
 import ColumnHero from "@/components/ColumnHero";
+import RankingCard from "@/components/RankingCard";
+import { getCompanies } from "@/lib/companies";
 import { articleJsonLd, columnBreadcrumb } from "@/lib/structuredData";
 import {
   ACCEPTED_QUOTES,
@@ -13,6 +15,7 @@ import {
   SURVEYED_SHOPS,
   countQuotedShops,
   measureShopGap,
+  rankQuotedShops,
   type BrokenQuote,
 } from "@/lib/brokenItems";
 import { PURITY_LABELS } from "@/lib/types";
@@ -72,6 +75,12 @@ export default function BrokenJewelryPage() {
   const k18 = measureShopGap("k18");
   const k24 = measureShopGap("k24");
   const shops = countQuotedShops();
+  const companies = getCompanies();
+  const quoted = rankQuotedShops(["k18", "k24"]);
+  // 本文の一文に使う。引いた店のうち、18金の値がある社の最上位と最下位
+  const samePriceRows = quoted?.rows.filter((r) => r.samePrice) ?? [];
+  const quotedK18 = quoted?.rows.filter((r) => r.positions.k18) ?? [];
+  const quotedK18Low = quotedK18[quotedK18.length - 1];
 
   return (
     <div className="mx-auto max-w-2xl px-4 py-6 sm:py-10">
@@ -171,13 +180,98 @@ export default function BrokenJewelryPage() {
                 円開いています。壊れているかどうかは単価を1円も動かしませんが、どの店に持っていくかはこれだけ動かします。迷う順番としては、こちらが先です。
               </p>
             )}
+            {quoted && quotedK18.length >= 2 && (
+              <>
+                <h4 className="mb-2 mt-6 text-base font-semibold">
+                  この記事で引いた店は、今日の単価で何位か
+                </h4>
+                <p className="mb-3 text-base leading-relaxed">
+                  上で「壊れていても買い取る」「同じ金額」と書いていた店を、今日の公表単価の順位で並べ直しました。
+                  {PURITY_LABELS.k18}では{quotedK18[0].name}が{quoted.shops.k18}社中
+                  {quotedK18[0].positions.k18!.rank}位、{quotedK18Low.name}が
+                  {quotedK18Low.positions.k18!.rank}位で、1gあたりの差は
+                  {yen(quotedK18[0].positions.k18!.price - quotedK18Low.positions.k18!.price)}
+                  円です。
+                  <strong>形で下がらないと書いてあることと、単価が高いことは別の話</strong>
+                  です。引用元の店に決める前に、その店の単価の位置を見てください。
+                </p>
+                <div className="mb-2 overflow-x-auto">
+                  <table className="w-full border-collapse text-sm">
+                    <thead>
+                      <tr className="border-b border-border text-left text-xs text-muted">
+                        <th className="py-2 pr-2 font-medium">店</th>
+                        {quoted.purities.map((p) => (
+                          <th key={p} className="py-2 pl-2 text-right font-medium">
+                            {PURITY_LABELS[p]}
+                            <span className="block font-normal">
+                              {quoted.shops[p]}社中(1位との差/g)
+                            </span>
+                          </th>
+                        ))}
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {quoted.rows.map((r) => (
+                        <tr key={r.shopId} className="border-b border-border/60 align-top">
+                          <td className="py-2 pr-2">
+                            <Link href={`/company/${r.shopId}`} className="underline underline-offset-2">
+                              {r.name}
+                            </Link>
+                            {r.samePrice && (
+                              <span className="block text-xs text-muted">「同じ金額」と記載</span>
+                            )}
+                          </td>
+                          {r.missing ? (
+                            <td colSpan={quoted.purities.length} className="py-2 pl-2 text-right text-xs text-muted">
+                              {r.missing === "stale"
+                                ? "取得データが古く、順位から外しています"
+                                : "1gあたりの価格を公表していません"}
+                            </td>
+                          ) : (
+                            quoted.purities.map((p) => {
+                              const pos = r.positions[p];
+                              return (
+                                <td key={p} className="whitespace-nowrap py-2 pl-2 text-right tabular-nums">
+                                  {pos ? (
+                                    <>
+                                      {pos.rank}位
+                                      <span className="block text-xs text-muted">
+                                        {pos.belowHigh === 0 ? "—" : `−${yen(pos.belowHigh)}円`}
+                                      </span>
+                                    </>
+                                  ) : (
+                                    <span className="text-xs text-muted">公表なし</span>
+                                  )}
+                                </td>
+                              );
+                            })
+                          )}
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+                <p className="mb-3 text-xs leading-relaxed text-muted">
+                  順位は、当サイトが今日の価格を取れている掲載社の中でのもので、同じ額の店は同じ順位にしています。並びは{PURITY_LABELS.k18}の順位順で、広告の提携の有無は関係ありません。
+                  {samePriceRows.length > 0 &&
+                    `「同じ金額」と記載は、上の1つ目の節で引いた${samePriceRows.length}社です。`}
+                </p>
+              </>
+            )}
             <p className="mb-3 text-base leading-relaxed">
               その日の各社の単価は{" "}
               <Link href="/compare" className="underline underline-offset-2">
                 買取価格の比較
               </Link>
-              に並べています。
+              に並べています。持ち込む先の候補として、{PURITY_LABELS.k18}
+              の公表価格が高い順に5社を置きます。壊れた品は少量のことが多いので、1点ごとや1回ごとに引かれるものがある店では、受け取る額で比べてください(下の3番目)。
             </p>
+            <div className="mb-3">
+              <RankingCard companies={companies} purity="k18" limit={5} source="column-broken-jewelry" />
+              <p className="mt-2 text-xs leading-relaxed text-muted">
+                並び順は公表価格だけで決めています。「PR」の印がある社は、当サイトが広告の提携をしている社で、押すとその社の申し込みページに移ります。印の無い社は当サイトの会社ページに移り、そこから公式サイトへ行けます。
+              </p>
+            </div>
           </>
         ) : (
           <p className="mb-3 text-base leading-relaxed">

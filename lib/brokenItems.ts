@@ -1,3 +1,4 @@
+import { getCompanies } from "@/lib/companies";
 import { measureSpread } from "@/lib/spread";
 import type { Purity } from "@/lib/types";
 
@@ -202,4 +203,91 @@ export function measureShopGap(purity: Purity): ShopGap | null {
     gap: s.range,
     gapAt5g: s.range * 5,
   };
+}
+
+export interface PurityPosition {
+  price: number;
+  /** 今日の掲載社の中での順位(同額は同順位) */
+  rank: number;
+  /** 最高値との1gあたりの差 */
+  belowHigh: number;
+}
+
+export interface QuotedShopRow {
+  shopId: string;
+  name: string;
+  /** 「同じ金額」とまで書いている社か(SAME_PRICE_QUOTES に入っているか) */
+  samePrice: boolean;
+  /** 純度ごとの位置。その純度の値が無ければ入らない */
+  positions: Partial<Record<Purity, PurityPosition>>;
+  /**
+   * 値が1つも無いときの理由。
+   * undisclosed: 1gあたりの価格を公表していない / stale: 取得が古く外している
+   */
+  missing: "undisclosed" | "stale" | null;
+}
+
+export interface QuotedShopRanking {
+  purities: Purity[];
+  /** 純度ごとの、公表単価がある社の数(順位の分母) */
+  shops: Partial<Record<Purity, number>>;
+  rows: QuotedShopRow[];
+}
+
+/**
+ * この記事で「壊れていても買い取る」と引いた社が、今日の単価で何位にいるか。
+ *
+ * 「形で下がらない」と書いてある店でも、単価そのものが低ければ受け取る額は少ない。
+ * 引用を読んだ人が、その店にそのまま持っていく前に、単価の位置を見られるようにする。
+ * 並びは先頭の純度の今日の単価が高い順で、提携の有無は見ない。
+ */
+export function rankQuotedShops(purities: Purity[]): QuotedShopRanking | null {
+  const companies = getCompanies();
+  const sorted: Partial<Record<Purity, number[]>> = {};
+  const shops: Partial<Record<Purity, number>> = {};
+  for (const p of purities) {
+    const list = companies
+      .map((c) => c.priceData.prices[p])
+      .filter((v): v is number => v !== undefined)
+      .sort((a, b) => b - a);
+    if (list.length < 5) return null;
+    sorted[p] = list;
+    shops[p] = list.length;
+  }
+
+  const samePriceIds = new Set(SAME_PRICE_QUOTES.map((q) => q.shopId));
+  const ids = new Set<string>();
+  for (const list of [SAME_PRICE_QUOTES, REASON_QUOTES, ACCEPTED_QUOTES, PREMIUM_QUOTES]) {
+    for (const q of list) ids.add(q.shopId);
+  }
+
+  const rows: QuotedShopRow[] = [];
+  for (const id of ids) {
+    const c = companies.find((x) => x.id === id);
+    if (!c) continue; // 掲載をやめた社は出さない
+    const positions: Partial<Record<Purity, PurityPosition>> = {};
+    for (const p of purities) {
+      const price = c.priceData.prices[p];
+      const list = sorted[p]!;
+      if (price === undefined) continue;
+      positions[p] = { price, rank: list.indexOf(price) + 1, belowHigh: list[0] - price };
+    }
+    const hasAny = Object.keys(c.priceData.prices).length > 0;
+    rows.push({
+      shopId: id,
+      name: c.name,
+      samePrice: samePriceIds.has(id),
+      positions,
+      missing: hasAny ? null : c.priceData.staleDays !== undefined ? "stale" : "undisclosed",
+    });
+  }
+  const key = (r: QuotedShopRow) =>
+    purities.map((p) => r.positions[p]?.rank ?? 999);
+  rows.sort((a, b) => {
+    const ka = key(a);
+    const kb = key(b);
+    for (let i = 0; i < ka.length; i++) if (ka[i] !== kb[i]) return ka[i] - kb[i];
+    return 0;
+  });
+  return { purities, shops, rows };
 }
