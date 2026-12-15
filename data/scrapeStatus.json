@@ -1,5 +1,5 @@
 {
-  "ranAt": "2026-12-15T07:10:21.514Z",
+  "ranAt": "2026-12-15T21:54:17.599Z",
   "ok": 20,
   "ng": 2,
   "sources": [
@@ -14,14 +14,15 @@
       "id": "komehyo",
       "ok": true,
       "priceCount": 13,
-      "updatedAt": "2026-12-15",
+      "updatedAt": "2026-12-16",
       "warning": null
     },
     {
       "id": "kaitori-daikichi",
-      "ok": false,
-      "skipped": false,
-      "error": "https://www.kaitori-daikichi.jp/list_gold/today_gold.json を 1回試して取得できませんでした: 403 Forbidden"
+      "ok": true,
+      "priceCount": 13,
+      "updatedAt": "2026-12-15",
+      "warning": null
     },
     {
       "id": "e-daikoku",
@@ -47,7 +48,7 @@
       "id": "kaitori-elite",
       "ok": true,
       "priceCount": 8,
-      "updatedAt": "2026-12-15",
+      "updatedAt": "2026-12-16",
       "warning": null
     },
     {
@@ -61,21 +62,21 @@
       "id": "best-life",
       "ok": true,
       "priceCount": 12,
-      "updatedAt": "2026-12-15",
+      "updatedAt": "2026-12-16",
       "warning": null
     },
     {
       "id": "brand-revalue",
       "ok": true,
       "priceCount": 8,
-      "updatedAt": "2026-12-15",
+      "updatedAt": "2026-12-16",
       "warning": null
     },
     {
       "id": "gem-sigma",
       "ok": true,
       "priceCount": 12,
-      "updatedAt": "2026-12-15",
+      "updatedAt": "2026-12-16",
       "warning": null
     },
     {
@@ -108,10 +109,9 @@
     },
     {
       "id": "nexus13",
-      "ok": true,
-      "priceCount": 13,
-      "updatedAt": "2026-12-15",
-      "warning": null
+      "ok": false,
+      "skipped": false,
+      "error": "https://www.nexus13.co.jp/metals/ を 5回試して取得できませんでした: fetch failed (UND_ERR_CONNECT_TIMEOUT: Connect Timeout Error (attempted address: www.nexus13.co.jp:443, timeout: 10000ms)) / fetch failed (UND_ERR_CONNECT_TIMEOUT: Connect Timeout Error (attempted address: www.nexus13.co.jp:443, timeout: 10000ms)) / fetch failed (UND_ERR_CONNECT_TIMEOUT: Connect Timeout Error (attempted address: www.nexus13.co.jp:443, timeout: 10000ms)) / fetch failed (UND_ERR_CONNECT_TIMEOUT: Connect Timeout Error (attempted address: www.nexus13.co.jp:443, timeout: 10000ms)) / fetch failed (UND_ERR_CONNECT_TIMEOUT: Connect Timeout Error (attempted address: www.nexus13.co.jp:443, timeout: 10000ms))"
     },
     {
       "id": "ginzaya",
