@@ -45,13 +45,13 @@ function Quote({ entry, highlight }: { entry: LawQuote; highlight?: boolean }) {
 
 export function generateMetadata(): Metadata {
   return {
-    title: "質屋に金を持ち込むと、売ったことにはなりません",
+    title: "質屋で24金を売ると高いのか 質入れとの違いと今日の順位",
     description:
+      "質屋でも金は買い取ってもらえますが、高いとは限りません。1g単価を公表している質屋の24金を、掲載社の今日の順位と4週間の記録で比べました。" +
       "質入れは売買ではなく、品物を預けてお金を借りる契約です。" +
       "預かり期間が3か月を下回らないこと、期限前ならいつでも受け戻せること、" +
       "期限を過ぎると所有権が移ること、利息の上限が貸金業と違うことを質屋営業法の条文で確かめました。" +
-      "実際の質屋の記載も合わせて引いています。" +
-      "質屋の買取価格が買取店より高いのかも、各社の公表価格の日次記録で比べました。",
+      "実際の質屋の記載も合わせて引いています。",
     alternates: { canonical: PATH },
   };
 }
@@ -92,6 +92,16 @@ export default function PawnPage() {
   const todayRows = (pawn?.rows ?? [])
     .map((r) => ({ name: r.name, purity: r.purity, rank: todayRank(companies, r.id, r.purity) }))
     .filter((r) => r.rank !== null);
+  // 冒頭の答えに出す24金の今日の順位。24金を公表している質屋のうち、順位の高い方
+  const k24Today = (pawn?.rows ?? [])
+    .filter((r) => r.purity === "k24")
+    .map((r) => ({ id: r.id, name: r.name, rank: todayRank(companies, r.id, "k24") }))
+    .filter((r): r is { id: string; name: string; rank: NonNullable<ReturnType<typeof todayRank>> } => r.rank !== null)
+    .sort((a, b) => a.rank.rank - b.rank.rank)[0];
+  const k24TodayPrice = k24Today
+    ? companies.find((c) => c.id === k24Today.id)?.priceData.prices.k24
+    : undefined;
+  const pawnShopCount = new Set((pawn?.rows ?? []).map((r) => r.id)).size;
 
   return (
     <div className="mx-auto max-w-2xl px-4 py-6 sm:py-10">
@@ -104,7 +114,7 @@ export default function PawnPage() {
       </p>
 
       <h1 className="font-serif-jp mb-3 text-2xl font-semibold leading-snug sm:text-3xl">
-        質屋に金を持ち込むと、売ったことにはなりません
+        質屋で24金を売ると高いのか。質入れとの違いと、今日の順位
       </h1>
 
       <ColumnHero href="/column/pawn" />
@@ -116,6 +126,45 @@ export default function PawnPage() {
         買取は売買で、その場で所有権が相手に移ります。質入れは
         <strong>品物を預けてお金を借りる</strong>契約で、返せば品物は戻ります。何が決まっているのかを、質屋営業法の条文で確かめました。
       </p>
+
+      {/* ---- 0. 先に答え(「質屋 24金 買取」で来た人向け) ---- */}
+      {(k24Today || k24) && (
+        <section className="mb-10 rounded-2xl border border-accent/30 bg-accent-soft/40 p-4 sm:p-5">
+          <h2 className="font-serif-jp mb-2 text-base font-semibold">先に答え：質屋の24金は、高く買われているか</h2>
+          <ul className="flex list-disc flex-col gap-1.5 pl-5 text-sm leading-relaxed">
+            {k24Today && k24TodayPrice !== undefined && (
+              <li>
+                {k24Today.name}の24金の公表価格は1gあたり{k24TodayPrice.toLocaleString("ja-JP")}円
+                {k24Today.rank.date ? `（${k24Today.rank.date}公表）` : ""}で、24金を公表している掲載
+                {k24Today.rank.total}社中{k24Today.rank.rank}位です。
+                {k24Today.rank.belowTop > 0
+                  ? `1位の店とは1gあたり${k24Today.rank.belowTop.toLocaleString("ja-JP")}円、10gなら${(k24Today.rank.belowTop * 10).toLocaleString("ja-JP")}円の差です。`
+                  : "この日は1位でした。"}
+              </li>
+            )}
+            {k24 && (
+              <li>
+                直近4週間では、{k24.name}の24金が掲載社の中央値を上回った日は{k24.days}日中{k24.daysAboveMedian}日でした。
+              </li>
+            )}
+            <li>
+              当サイトが比べられた質屋は、1g単価を公表している{pawnShopCount}社だけです。「質屋だから高い」「質屋だから安い」とは言えず、決め手はその店がその純度にいくら付けているかです。
+            </li>
+            <li>
+              売らずに手元に戻したいなら、買取ではなく質入れです。違いは下の条文と
+              <a href="#sell-or-pawn" className="underline underline-offset-2">
+                「売るか、預けるか」
+              </a>
+              にまとめています。
+            </li>
+          </ul>
+          <p className="mt-3 text-sm">
+            <a href="#pawn-price" className="font-medium text-accent-strong hover:underline">
+              質屋の買取価格を、純度ごとに見る ↓
+            </a>
+          </p>
+        </section>
+      )}
 
       {/* ---- 1. 定義 ---- */}
       <section className="mb-10">
@@ -206,7 +255,7 @@ export default function PawnPage() {
       </section>
 
       {/* ---- 7. 選び方 ---- */}
-      <section className="mb-10">
+      <section id="sell-or-pawn" className="mb-10 scroll-mt-20">
         <h2 className="font-serif-jp mb-3 text-lg font-semibold">売るか、預けるか</h2>
         <div className="mb-3 overflow-hidden rounded-xl border border-border">
           <table className="w-full table-fixed text-xs sm:text-sm">
@@ -255,7 +304,7 @@ export default function PawnPage() {
 
       {/* ---- 8. 質屋の買取価格(日次の記録から) ---- */}
       {pawn && (
-        <section className="mb-10">
+        <section id="pawn-price" className="mb-10 scroll-mt-20">
           <h2 className="font-serif-jp mb-3 text-lg font-semibold">
             質屋の買取価格は、買取店より高いのか
           </h2>
