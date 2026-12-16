@@ -1,5 +1,5 @@
 {
-  "ranAt": "2026-12-16T02:28:24.097Z",
+  "ranAt": "2026-12-16T04:37:10.804Z",
   "ok": 20,
   "ng": 2,
   "sources": [
@@ -19,9 +19,10 @@
     },
     {
       "id": "kaitori-daikichi",
-      "ok": false,
-      "skipped": false,
-      "error": "https://www.kaitori-daikichi.jp/list_gold/today_gold.json を 1回試して取得できませんでした: 403 Forbidden"
+      "ok": true,
+      "priceCount": 13,
+      "updatedAt": "2026-12-16",
+      "warning": null
     },
     {
       "id": "e-daikoku",
@@ -54,7 +55,7 @@
       "id": "kingram",
       "ok": true,
       "priceCount": 12,
-      "updatedAt": "2026-12-15",
+      "updatedAt": "2026-12-16",
       "warning": null
     },
     {
@@ -160,16 +161,15 @@
     },
     {
       "id": "refasta",
-      "ok": true,
-      "priceCount": 13,
-      "updatedAt": "2026-12-16",
-      "warning": null
+      "ok": false,
+      "skipped": false,
+      "error": "refasta: 価格を1件も取得できませんでした(ページ構造が変わった可能性)"
     },
     {
       "id": "netoff",
       "ok": true,
       "priceCount": 8,
-      "updatedAt": "2026-12-15",
+      "updatedAt": "2026-12-16",
       "warning": null
     },
     {
