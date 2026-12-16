@@ -1,7 +1,7 @@
 {
-  "ranAt": "2026-12-16T17:23:15.515Z",
-  "ok": 21,
-  "ng": 1,
+  "ranAt": "2026-12-16T19:44:03.284Z",
+  "ok": 20,
+  "ng": 2,
   "sources": [
     {
       "id": "otakaraya",
@@ -19,10 +19,9 @@
     },
     {
       "id": "kaitori-daikichi",
-      "ok": true,
-      "priceCount": 13,
-      "updatedAt": "2026-12-16",
-      "warning": null
+      "ok": false,
+      "skipped": false,
+      "error": "https://www.kaitori-daikichi.jp/list_gold/today_gold.json を 1回試して取得できませんでした: 403 Forbidden"
     },
     {
       "id": "e-daikoku",
