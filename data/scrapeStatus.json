@@ -1,5 +1,5 @@
 {
-  "ranAt": "2026-12-15T21:54:17.599Z",
+  "ranAt": "2026-12-16T02:28:24.097Z",
   "ok": 20,
   "ng": 2,
   "sources": [
@@ -7,7 +7,7 @@
       "id": "otakaraya",
       "ok": true,
       "priceCount": 13,
-      "updatedAt": "2026-12-15",
+      "updatedAt": "2026-12-16",
       "warning": null
     },
     {
@@ -19,10 +19,9 @@
     },
     {
       "id": "kaitori-daikichi",
-      "ok": true,
-      "priceCount": 13,
-      "updatedAt": "2026-12-15",
-      "warning": null
+      "ok": false,
+      "skipped": false,
+      "error": "https://www.kaitori-daikichi.jp/list_gold/today_gold.json を 1回試して取得できませんでした: 403 Forbidden"
     },
     {
       "id": "e-daikoku",
@@ -34,14 +33,14 @@
       "id": "nanboya",
       "ok": true,
       "priceCount": 13,
-      "updatedAt": "2026-12-15",
+      "updatedAt": "2026-12-16",
       "warning": null
     },
     {
       "id": "jewel-cafe",
       "ok": true,
       "priceCount": 5,
-      "updatedAt": "2026-12-15",
+      "updatedAt": "2026-12-16",
       "warning": null
     },
     {
@@ -83,21 +82,21 @@
       "id": "galleryrare",
       "ok": true,
       "priceCount": 12,
-      "updatedAt": "2026-12-15",
+      "updatedAt": "2026-12-16",
       "warning": null
     },
     {
       "id": "manekiya",
       "ok": true,
       "priceCount": 13,
-      "updatedAt": "2026-12-15",
+      "updatedAt": "2026-12-16",
       "warning": null
     },
     {
       "id": "takayama78",
       "ok": true,
       "priceCount": 2,
-      "updatedAt": "2026-12-15",
+      "updatedAt": "2026-12-16",
       "warning": null
     },
     {
@@ -109,15 +108,16 @@
     },
     {
       "id": "nexus13",
-      "ok": false,
-      "skipped": false,
-      "error": "https://www.nexus13.co.jp/metals/ を 5回試して取得できませんでした: fetch failed (UND_ERR_CONNECT_TIMEOUT: Connect Timeout Error (attempted address: www.nexus13.co.jp:443, timeout: 10000ms)) / fetch failed (UND_ERR_CONNECT_TIMEOUT: Connect Timeout Error (attempted address: www.nexus13.co.jp:443, timeout: 10000ms)) / fetch failed (UND_ERR_CONNECT_TIMEOUT: Connect Timeout Error (attempted address: www.nexus13.co.jp:443, timeout: 10000ms)) / fetch failed (UND_ERR_CONNECT_TIMEOUT: Connect Timeout Error (attempted address: www.nexus13.co.jp:443, timeout: 10000ms)) / fetch failed (UND_ERR_CONNECT_TIMEOUT: Connect Timeout Error (attempted address: www.nexus13.co.jp:443, timeout: 10000ms))"
+      "ok": true,
+      "priceCount": 13,
+      "updatedAt": "2026-12-16",
+      "warning": null
     },
     {
       "id": "ginzaya",
       "ok": true,
       "priceCount": 1,
-      "updatedAt": "2026-12-15",
+      "updatedAt": "2026-12-16",
       "warning": null
     },
     {
@@ -155,14 +155,14 @@
       "id": "rodeodrive",
       "ok": true,
       "priceCount": 13,
-      "updatedAt": "2026-12-15",
+      "updatedAt": "2026-12-16",
       "warning": null
     },
     {
       "id": "refasta",
       "ok": true,
       "priceCount": 13,
-      "updatedAt": "2026-12-15",
+      "updatedAt": "2026-12-16",
       "warning": null
     },
     {
@@ -176,7 +176,7 @@
       "id": "goldplaza",
       "ok": true,
       "priceCount": 12,
-      "updatedAt": "2026-12-15",
+      "updatedAt": "2026-12-16",
       "warning": null
     },
     {
@@ -189,7 +189,7 @@
       "id": "sanoya",
       "ok": true,
       "priceCount": 9,
-      "updatedAt": "2026-12-15",
+      "updatedAt": "2026-12-16",
       "warning": null
     }
   ]

@@ -722,6 +722,13 @@
       "nearestContract": "FUT_GLD_261223",
       "nearestTargetDate": "2026-12-23",
       "nearestPrice": 19135
+    },
+    {
+      "date": "2026-12-16",
+      "spotPrice": 19127,
+      "nearestContract": "FUT_GLD_261223",
+      "nearestTargetDate": "2026-12-23",
+      "nearestPrice": 19135
     }
   ]
 }
