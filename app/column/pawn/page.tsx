@@ -7,9 +7,10 @@ import { PAWN_CHECKED_AT, PAWN_QUOTES } from "@/lib/pawnLaw";
 import type { LawQuote } from "@/lib/taxLaw";
 import ColumnHero from "@/components/ColumnHero";
 import { measurePawnShops } from "@/lib/pawnShopPrices";
-import { PURITY_LABELS, type Company, type Purity } from "@/lib/types";
+import { PURITY_LABELS } from "@/lib/types";
 import RankingCard from "@/components/RankingCard";
-import { formatPriceDay, getCompanies } from "@/lib/companies";
+import { getCompanies } from "@/lib/companies";
+import { todayRank } from "@/lib/todayRank";
 
 const PATH = "/column/pawn";
 
@@ -63,25 +64,6 @@ function md(iso: string): string {
 
 function yen(n: number): string {
   return `${n > 0 ? "+" : n < 0 ? "−" : "±"}${Math.abs(n).toLocaleString("ja-JP")}円`;
-}
-
-/**
- * 質屋の今日の公表価格が、同じ純度を公表している掲載社の中で何位か。
- * 同じ値の社がいれば上の順位に揃える(高い社の数+1)。
- * 比較から外れている社(取得が止まっている社など)は getCompanies() の時点で入っていない。
- */
-function todayRank(companies: Company[], id: string, purity: Purity) {
-  const priced = companies.filter((c) => c.priceData.prices[purity] !== undefined);
-  const self = priced.find((c) => c.id === id);
-  const price = self?.priceData.prices[purity];
-  if (!self || price === undefined) return null;
-  const top = Math.max(...priced.map((c) => c.priceData.prices[purity] ?? 0));
-  return {
-    rank: priced.filter((c) => (c.priceData.prices[purity] ?? 0) > price).length + 1,
-    total: priced.length,
-    belowTop: top - price,
-    date: formatPriceDay(self.priceData.updatedAt),
-  };
 }
 
 export default function PawnPage() {

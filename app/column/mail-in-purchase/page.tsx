@@ -12,18 +12,26 @@ import { PURITY_LABELS } from "@/lib/types";
 import rawCompanies from "@/data/companies.json";
 import type { Company } from "@/lib/types";
 import ColumnHero from "@/components/ColumnHero";
+import { getCompanies } from "@/lib/companies";
+import { todayRank } from "@/lib/todayRank";
 
 export function generateMetadata(): Metadata {
   const n = serviceCounts();
   return {
-    title: "金の宅配買取で、送る前に確かめる3つのこと",
+    title: TITLE,
     description:
-      `送るだけで売れる宅配買取は、掲載25社のうち${n.shipping}社が対応しています。` +
+      `送るだけで売れる宅配買取は、掲載${SERVICE_RECORDS.length}社のうち${n.shipping}社が対応しています。返送料に触れているのは${RETURN_SHIPPING_NOTES.filter((r) => r.mention === "returnFee").length}社だけでした。` +
       `ただし8日間のクーリング・オフが付くのは「訪問購入」だけで、自分で送る宅配買取はそこに入りません。` +
       `返してもらえるか、返送料は誰が払うか、少額だと手数料が引かれないか。各社の記載を引用して並べました。`,
     alternates: { canonical: "/column/mail-in-purchase" },
   };
 }
+
+/**
+ * 「金 買取 返送料」で来る人が多いので、タイトルとh1に返送料を入れている。
+ * 答え(誰が払うか)は下の節にあり、冒頭の「先に答え」の枠から飛べる。
+ */
+const TITLE = "金の宅配買取、返送料は誰が払う？ 送る前に確かめる3つのこと";
 
 const KOKUSEN = "https://www.kokusen.go.jp/soudan_now/data/coolingoff.html";
 const CAA_VISIT = "https://www.no-trouble.caa.go.jp/what/doortodoorpurchases/";
@@ -82,6 +90,17 @@ export default function MailInPurchasePage() {
   const cancelOnly = RETURN_SHIPPING_NOTES.filter((r) => r.mention === "cancelOnly");
   const withoutNote = companiesWithoutReturnNote().map(companyName);
 
+  // lib/returnShipping.ts の returnFee は2026-12時点で2社とも「無料」の記載。有料の記載が入ったら
+  // 下の「どちらも無料と書いています」を直すこと。
+  // 返送料を無料と書いている社が、今日の18金の公表価格で何位か。
+  // 返送料が無料でも単価が低ければ、売ったときの受取額はそのぶん減る。並びは記載の順(提携は無関係)
+  const companies = getCompanies();
+  const returnFeeRanks = returnFee.map((r) => ({
+    id: r.companyId,
+    name: companyName(r.companyId),
+    rank: todayRank(companies, r.companyId, "k18"),
+  }));
+
   return (
     <div className="mx-auto max-w-2xl px-4 py-6 sm:py-10">
       <JsonLd
@@ -95,9 +114,7 @@ export default function MailInPurchasePage() {
           コラム
         </Link>
       </p>
-      <h1 className="font-serif-jp mb-2 text-xl font-semibold sm:text-2xl">
-        金の宅配買取で、送る前に確かめる3つのこと
-      </h1>
+      <h1 className="font-serif-jp mb-2 text-xl font-semibold sm:text-2xl">{TITLE}</h1>
 
       <ColumnHero href="/column/mail-in-purchase" />
       <MethodTabs current="/column/mail-in-purchase" />
@@ -105,6 +122,47 @@ export default function MailInPurchasePage() {
         当サイトが価格を追っている{SERVICE_RECORDS.length}社のうち、{n.shipping}
         社が宅配買取に対応していました。箱に詰めて送るだけで、店に行かずに売れます。ただし、家まで来てもらう出張買取には付く「8日間の取り消し」が、宅配買取には付きません。品物が手元を離れたあとで頼れるのは、法律ではなく各社が自分で決めた条件です。
       </p>
+
+      {/* ---- 0. 先に答え(「金 買取 返送料」で来た人向け) ---- */}
+      <section className="mb-10 rounded-2xl border border-accent/30 bg-accent-soft/40 p-4 sm:p-5">
+        <h2 className="font-serif-jp mb-2 text-base font-semibold">先に答え：返送料は誰が払うのか</h2>
+        <ul className="flex list-disc flex-col gap-1.5 pl-5 text-sm leading-relaxed">
+          <li>
+            法律では決まっていません。宅配買取にはクーリング・オフが無く、返送料をどちらが払うかは各社の決めごとです。
+          </li>
+          <li>
+            宅配に対応している{n.shipping}社のうち、当サイトが読んだページで返送料に触れていたのは{returnFee.length}社（
+            {returnFee.map((r) => companyName(r.companyId)).join("・")}）で、どちらも無料と書いています。
+            {returnFee
+              .filter((r) => r.note)
+              .map((r) => `ただし${companyName(r.companyId)}は、${r.note!.replace(/。$/, "")}です。`)
+              .join("")}
+          </li>
+          <li>
+            {cancelOnly.length}社は「キャンセル無料」とだけ書いていて、返送料という言葉はありません。残りの{withoutNote.length}
+            社は、読んだページに記載がありませんでした。この{cancelOnly.length + withoutNote.length}社に送るなら、申し込む前に返送料を問い合わせておくと確実です。
+          </li>
+          {returnFeeRanks.some((r) => r.rank) && (
+            <li>
+              返送料が無料でも、単価が低ければ受取額は減ります。今日の18金の公表価格では、
+              {returnFeeRanks
+                .filter((r) => r.rank)
+                .map((r) =>
+                  r.rank!.belowTop > 0
+                    ? `${r.name}が${r.rank!.total}社中${r.rank!.rank}位（1位との差は1gあたり${r.rank!.belowTop.toLocaleString("ja-JP")}円、10gなら${(r.rank!.belowTop * 10).toLocaleString("ja-JP")}円）`
+                    : `${r.name}が${r.rank!.total}社中1位`,
+                )
+                .join("、")}
+              でした。
+            </li>
+          )}
+        </ul>
+        <p className="mt-3 text-sm">
+          <a href="#return-shipping" className="font-medium text-accent-strong hover:underline">
+            各社の記載をそのまま読む ↓
+          </a>
+        </p>
+      </section>
 
       {/* ---- 法律 ---- */}
       <section className="mb-10">
@@ -209,7 +267,7 @@ export default function MailInPurchasePage() {
       )}
 
       {/* ---- 返送とキャンセル ---- */}
-      <section className="mb-10">
+      <section id="return-shipping" className="mb-10 scroll-mt-20">
         <h2 className="font-serif-jp mb-3 text-lg font-semibold">返してもらうときの返送料は、誰が払うか</h2>
         <p className="mb-4 text-sm leading-relaxed text-foreground/80">
           査定額に納得できずに返してもらうとき、返送料を会社が持つのか、こちらが着払いで払うのか。ここは法律ではなく、各社がそれぞれ決めています。当サイトが手数料と買取方法を調べたときに読んだ記載のうち、返送やキャンセルに触れていたものを、宅配に対応している{n.shipping}社について分けました。

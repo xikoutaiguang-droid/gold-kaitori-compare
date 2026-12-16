@@ -63,7 +63,7 @@ export const COLUMNS: ColumnEntry[] = [
   },
   {
     href: "/column/mail-in-purchase",
-    title: "金の宅配買取で、送る前に確かめる3つのこと",
+    title: "金の宅配買取、返送料は誰が払う？ 送る前に確かめる3つのこと",
     desc: "8日間の取り消しが付くのは出張だけ。返送料と、少額のときに引かれる額を各社の規約から",
   },
   {
