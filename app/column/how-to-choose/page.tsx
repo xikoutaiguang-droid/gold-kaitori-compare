@@ -17,7 +17,7 @@ export function generateMetadata(): Metadata {
   const m = measureShopChoice("k24");
   if (!m) {
     return {
-      title: "口コミの星が高い店は、高く買ってくれるのか",
+      title: "金買取の口コミ、星が高い店は高く買ってくれるのか",
       description: "評価と買取額、そして「いちばん高い店」が続くかどうかを記録から確かめます。",
       alternates: { canonical: PATH },
     };
@@ -25,8 +25,8 @@ export function generateMetadata(): Metadata {
   const weak = Math.abs(m.correlation) < 0.3;
   return {
     title: weak
-      ? "口コミの星が高い店ほど高く買う、とは言えませんでした"
-      : `口コミの星と買取額には、相関係数${m.correlation}の関係がありました`,
+      ? "金買取の口コミ、星が高い店ほど高く買うとは言えませんでした"
+      : `金買取の口コミの星と買取額には、相関係数${m.correlation}の関係がありました`,
     description:
       `評価と買取額を同時に持っている${m.rated.length}社で測ると、相関係数は${m.correlation}でした。` +
       `いちばん評価の高い${m.ratingHigh.name}(★${m.ratingHigh.rating})の単価は${yen(m.ratingHigh.price)}円、` +
@@ -90,6 +90,36 @@ export default function HowToChoosePage() {
       </h1>
 
       <ColumnHero href="/column/how-to-choose" />
+
+      {/* ---- 0. 先に答え(「金 買取 口コミ」で来た人向け) ---- */}
+      <section className="mb-10 rounded-2xl border border-accent/30 bg-accent-soft/40 p-4 sm:p-5">
+        <h2 className="font-serif-jp mb-2 text-base font-semibold">先に答え：金買取の口コミで、高く買う店は分かるか</h2>
+        <ul className="flex list-disc flex-col gap-1.5 pl-5 text-sm leading-relaxed">
+          <li>
+            店舗のGoogleの口コミを見られた{m.rated.length}社は、{m.ratingLow.name}(★{m.ratingLow.rating.toFixed(2)})を除いて★
+            {m.clusterLow.toFixed(2)}〜★{m.clusterHigh.toFixed(2)}に収まっていて、星の差はわずかです。
+          </li>
+          <li>
+            星と{label}の単価の相関係数は{m.correlation}で、
+            {weak ? "星の数から単価は読み取れませんでした。" : "ある程度の関係はありますが、社数が少ないため決め手にはなりません。"}
+            {m.ratingHigh.id !== m.priceHigh.id && m.priceHigh.price > m.ratingHigh.price && (
+              <>
+                評価がいちばん高い{m.ratingHigh.name}と、単価がいちばん高い{m.priceHigh.name}では、{label}1gあたり
+                {yen(m.priceHigh.price - m.ratingHigh.price)}円、10gなら{yen((m.priceHigh.price - m.ratingHigh.price) * 10)}
+                円の差です。
+              </>
+            )}
+          </li>
+          <li>
+            口コミで分かるのは、応対や待ち時間のような価格表に出ないことです。いくらで買うかは、その日の各社の公表単価と、単価から引かれるもので比べてください。
+          </li>
+        </ul>
+        <p className="mt-3 text-sm">
+          <a href="#what-to-look" className="font-medium text-accent-strong hover:underline">
+            今日、{label}を高く買う順の5社を見る ↓
+          </a>
+        </p>
+      </section>
 
       <p className="mb-8 text-base leading-relaxed">
         店の選び方としてよく聞くのは2つです。口コミの星が高い店にする、または「いちばん高く買う店」を覚えておく。どちらも当サイトの記録で確かめられるので、やってみました。
@@ -197,7 +227,7 @@ export default function HowToChoosePage() {
       </section>
 
       {/* ---- 3. では何を見るか ---- */}
-      <section className="mb-10">
+      <section id="what-to-look" className="mb-10 scroll-mt-20">
         <h2 className="font-serif-jp mb-3 text-lg font-semibold">では、何を見ればいいのか</h2>
         <p className="mb-3 text-base leading-relaxed">
           売る日が決まっているなら、<strong>その日の単価</strong>を見るのがいちばん確実です。そのうえで、単価から引かれるものがあるかを確かめてください。表示単価の1位と、手元に残る額の1位は入れ替わることがあります。

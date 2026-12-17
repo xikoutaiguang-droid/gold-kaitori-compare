@@ -14,7 +14,7 @@ export interface ColumnEntry {
 export const COLUMNS: ColumnEntry[] = [
   {
     href: "/column/how-to-choose",
-    title: "口コミの星が高い店は、高く買ってくれるのか",
+    title: "金買取の口コミ、星が高い店は高く買ってくれるのか",
     desc: "評価と買取額を同じ社で突き合わせ、「いちばん高い店」が何日続くかも数えました",
   },
   {
