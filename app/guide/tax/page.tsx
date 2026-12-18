@@ -58,7 +58,7 @@ export default function TaxGuidePage() {
         ここに書いた決まりを、所得税法の条文と国税庁の原文で1つずつ確かめた記事もあります。
         30万円・50万円・200万円がそれぞれ何の金額なのかを整理しています →{" "}
         <Link href="/column/tax" className="text-accent-strong underline underline-offset-2">
-          金を売って税金がかかるのは、売った額ではなくもうけです
+          宝石や金を売ったら税金はかかる？ 1点30万円の線と、もうけの計算
         </Link>
       </p>
 

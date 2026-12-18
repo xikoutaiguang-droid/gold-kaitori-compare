@@ -66,8 +66,9 @@ function Quote({
 
 export function generateMetadata(): Metadata {
   return {
-    title: "金を売って税金がかかるのは、売った額ではなくもうけです",
+    title: "宝石や金を売ったら税金はかかる？ 1点30万円の線と、もうけの計算",
     description:
+      "宝石や指輪、金を売ったときに税金がかかるかは、1点30万円の線と、売った額ではなくもうけで決まります。" +
       "金の売却で出てくる30万円・50万円・200万円は、それぞれ非課税の線・特別控除・税務署に調書が出る線で、どれも別のことを指しています。" +
       "所得税法と同施行令の条文、国税庁タックスアンサーの原文で確かめました。" +
       "宝飾品と地金で扱いが違うこと、宝石や指輪が何gで1点30万円を超えるか、200万円が課税の基準ではないことも整理しています。",
@@ -104,13 +105,45 @@ export default function TaxPage() {
       </p>
 
       <h1 className="font-serif-jp mb-3 text-2xl font-semibold leading-snug sm:text-3xl">
-        金を売って税金がかかるのは、売った額ではなくもうけです
+        宝石や金を売ったら税金はかかる？ 1点30万円の線と、もうけの計算
       </h1>
 
       <ColumnHero href="/column/tax" />
 
+      {/* ---- 0. 先に答え(「宝石 売った 税金」で来た人向け) ---- */}
+      <section className="mb-10 rounded-2xl border border-accent/30 bg-accent-soft/40 p-4 sm:p-5">
+        <h2 className="font-serif-jp mb-2 text-base font-semibold">先に答え：宝石や金の品を売ったら、税金はかかるか</h2>
+        <ul className="flex list-disc flex-col gap-1.5 pl-5 text-sm leading-relaxed">
+          <li>
+            ふだん身につけていた指輪・ネックレス・宝石などは、<strong>1個(1組)で{man(NON_TAXABLE_ITEM_LIMIT)}以下</strong>
+            なら、売って得た所得に税金はかかりません。施行令は、この線を超えると非課税から外れる品として「貴石、半貴石、貴金属、真珠及びこれらの製品」を挙げています。
+          </li>
+          {k18Item && (
+            <li>
+              地金の部分だけで見ると、{PURITY_LABELS.k18}なら1点で約{k18Item.atHigh.toFixed(1)}〜{k18Item.atMedian.toFixed(1)}gを超える品からこの線に届きはじめます(各社の今日の公表単価で換算。石の値は含みません)。
+            </li>
+          )}
+          <li>
+            {man(NON_TAXABLE_ITEM_LIMIT)}を超える品や、インゴットなどの地金は、売った額ではなく
+            <strong>買った額と売るための費用を引いたもうけ</strong>が対象です。そこからその年の合計で{man(SPECIAL_DEDUCTION)}
+            の特別控除が引かれ、5年を超えて持っていた品は課税される額が半分になります。
+          </li>
+          <li>
+            よく見る{man(PAYMENT_RECORD_LIMIT)}は、地金・金貨を売ったときに店が税務署へ調書を出す線で、課税の線ではありません。指輪などの宝飾品は対象外です。
+          </li>
+        </ul>
+        <p className="mt-3 flex flex-col gap-1 text-sm">
+          <a href="#item-grams" className="font-medium text-accent-strong hover:underline">
+            純度ごとに、何gで1点{man(NON_TAXABLE_ITEM_LIMIT)}を超えるかを見る ↓
+          </a>
+          <a href="#summary" className="font-medium text-accent-strong hover:underline">
+            30万円・50万円・200万円の整理を見る ↓
+          </a>
+        </p>
+      </section>
+
       <p className="mb-4 text-base leading-relaxed">
-        金を売ろうとして税金を調べると、30万円・50万円・200万円という数字が出てきます。この3つは別々のことを指していて、どれも「これを超えたら税金がかかる」という線ではありません。何がどの数字なのかを、所得税法とその施行令、国税庁のタックスアンサーの原文で確かめました。
+        宝石や金を売ろうとして税金を調べると、30万円・50万円・200万円という数字が出てきます。この3つは別々のことを指していて、どれも「これを超えたら税金がかかる」という線ではありません。何がどの数字なのかを、所得税法とその施行令、国税庁のタックスアンサーの原文で確かめました。
       </p>
       <p className="mb-8 text-base leading-relaxed">
         先に結論だけ書くと、課税の対象になるのは売って受け取った金額ではなく、
@@ -166,7 +199,7 @@ export default function TaxPage() {
 
       {/* ---- 1b. 宝飾品が30万円に届く重さ ---- */}
       {itemGrams.length > 0 && (
-        <section className="mb-10">
+        <section id="item-grams" className="mb-10 scroll-mt-20">
           <h2 className="font-serif-jp mb-3 text-lg font-semibold">
             指輪やネックレスは、何gで1点30万円を超えるか
           </h2>
@@ -328,7 +361,7 @@ export default function TaxPage() {
       </section>
 
       {/* ---- 7. まとめ ---- */}
-      <section className="mb-10">
+      <section id="summary" className="mb-10 scroll-mt-20">
         <h2 className="font-serif-jp mb-3 text-lg font-semibold">3つの数字の整理</h2>
         <div className="overflow-hidden rounded-xl border border-border">
           <table className="w-full table-fixed text-xs sm:text-sm">

@@ -201,7 +201,7 @@ export default function PawnPage() {
         <p className="text-base leading-relaxed">
           なお、質入れ自体は売買ではありませんが、流質で所有権が移ったあとの税の扱いは事情によって変わります。売った場合の考え方は
           <Link href="/column/tax" className="underline underline-offset-2">
-            金を売って税金がかかるのは、売った額ではなくもうけです
+            宝石や金を売ったら税金はかかる？ 1点30万円の線と、もうけの計算
           </Link>
           にまとめていますが、質流れに当てはまるかどうかは税務署か税理士に確認してください。
         </p>
