@@ -141,8 +141,8 @@
         "pt850": 5346,
         "ag": 142
       },
-      "updatedAt": "2026-12-19",
-      "fetchedAt": "2026-12-19T08:03:56.205Z"
+      "updatedAt": "2026-12-20",
+      "fetchedAt": "2026-12-19T15:14:22.442Z"
     },
     "scrapeMethod": "html",
     "notes": "価格は<select id=\"js-simulation-metal\">内option要素のdata-price属性(円)から取得。他社と比べやや低めの水準だったため、次回スクレイパー実行時に再確認すること。",
@@ -352,8 +352,8 @@
         "k10": 8123,
         "k9": 7252
       },
-      "updatedAt": "2026-12-19",
-      "fetchedAt": "2026-12-19T08:04:10.300Z"
+      "updatedAt": "2026-12-20",
+      "fetchedAt": "2026-12-19T15:14:36.293Z"
     },
     "scrapeMethod": "html",
     "notes": "Cloudflare content-signalでClaudeBot等を個別Disallow。scraper実装時は要注意。",
@@ -467,8 +467,8 @@
         "pt850": 6175,
         "ag": 228
       },
-      "updatedAt": "2026-12-19",
-      "fetchedAt": "2026-12-19T08:04:17.245Z"
+      "updatedAt": "2026-12-20",
+      "fetchedAt": "2026-12-19T15:14:42.995Z"
     },
     "scrapeMethod": "html",
     "notes": "キングラムと価格が完全一致。価格は静的HTMLに直接出力されており取得しやすい。「ベストライフ」は同名の介護・保険会社が多数存在し、Google口コミの公式ドメイン照合では信頼できる一致が得られなかったため、googleReviewは未設定のままにしている。",
@@ -509,8 +509,8 @@
         "k10": 7957,
         "k9": 7082
       },
-      "updatedAt": "2026-12-19",
-      "fetchedAt": "2026-12-19T08:04:19.573Z"
+      "updatedAt": "2026-12-20",
+      "fetchedAt": "2026-12-19T15:14:44.804Z"
     },
     "scrapeMethod": "html",
     "googleReview": {
@@ -894,7 +894,7 @@
         "pt850": 4840
       },
       "updatedAt": "2026-12-18",
-      "fetchedAt": "2026-12-19T12:35:18.634Z"
+      "fetchedAt": "2026-12-19T15:15:05.083Z"
     },
     "scrapeMethod": "html",
     "notes": "「大蔵」という同名の全国チェーンは確認できず、最も近い候補として採用。ユーザーの意図と異なる可能性あり、要確認。Google口コミの公式ドメイン照合でも一致する店舗が確認できなかったため、googleReviewは未設定のままにしている。",
