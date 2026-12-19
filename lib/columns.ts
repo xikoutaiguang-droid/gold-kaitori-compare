@@ -46,7 +46,7 @@ export const COLUMNS: ColumnEntry[] = [
   },
   {
     href: "/column/identity-check",
-    title: "1万円未満なら、法律は本人確認を求めていない",
+    title: "金買取で身分証は必要？ 1万円未満の例外と、売った記録が残るところ",
     desc: "古物営業法の条文と金額(1万円)、その例外から外される古物の一覧をe-Govの原文で。貴金属は入っていません",
   },
   {

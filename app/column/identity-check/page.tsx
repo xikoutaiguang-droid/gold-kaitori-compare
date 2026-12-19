@@ -79,9 +79,10 @@ function ShopQuote({ entry, children }: { entry: ShopRuleQuote; children?: React
 
 export function generateMetadata(): Metadata {
   return {
-    title: "1万円未満なら、法律は本人確認を求めていない",
+    title: "金買取で身分証は必要？ 1万円未満の例外と、売った記録が残るところ",
     description:
-      "金を売るとき身分証を求められるのはなぜか。古物営業法第15条の条文と、国家公安委員会規則の金額(1万円)、" +
+      "金を売るとき身分証は必要か。法律上は1万円未満なら本人確認は要らず、売った記録が残るのは店の帳簿・本人名義の口座・税務署(地金・金貨で200万円超のときだけ)の3か所です。" +
+      "身分証を求められるのはなぜか。古物営業法第15条の条文と、国家公安委員会規則の金額(1万円)、" +
       "その例外から外される古物の一覧を e-Gov の原文で確認しました。貴金属はその一覧に入っていません。" +
       "宅配買取のeKYC、18歳未満が売れない理由、口座が本人名義に限られることも各社の規約から整理しています。" +
       "売ったことが税務署に伝わるのはどんなときか(地金・金貨で200万円超の支払調書)も条文で確かめました。",
@@ -104,10 +105,37 @@ export default function IdentityCheckPage() {
       </p>
 
       <h1 className="font-serif-jp mb-3 text-2xl font-semibold leading-snug sm:text-3xl">
-        1万円未満なら、法律は本人確認を求めていない
+        金買取で身分証は必要？ 1万円未満の例外と、売った記録が残るところ
       </h1>
 
       <ColumnHero href={PATH} />
+
+      {/* ---- 0. 先に答え(「金 買取 身分証」「バレたくない」で来た人向け) ---- */}
+      <section className="mb-10 rounded-2xl border border-accent/30 bg-accent-soft/40 p-4 sm:p-5">
+        <h2 className="font-serif-jp mb-2 text-base font-semibold">先に答え：金を売るとき、身分証は必要か</h2>
+        <ul className="flex list-disc flex-col gap-1.5 pl-5 text-sm leading-relaxed">
+          <li>
+            法律(古物営業法第15条)は、買い取る店に相手の<strong>住所・氏名・職業・年齢</strong>
+            の確認を求めています。例外は<strong>対価の総額が1万円未満</strong>のときで、例外から外される古物の一覧に貴金属は入っていません。
+          </li>
+          <li>
+            ただし実務では、1万円未満でもほぼどの店も身分証を求めます。店には買い取った相手を帳簿に記録する義務(第16条)が別にあるためです。宅配買取では、身分証の厚みまで撮るeKYCが規則どおりの方法です。
+          </li>
+          <li>18歳未満は、親の同意書があっても売れないとしている社があります。振込は本人名義の口座に限られます。</li>
+          <li>
+            売ったことの記録が残るのは<strong>店の帳簿・振込先の口座・税務署</strong>
+            の3か所で、税務署に調書が届くのは地金・金貨を200万円を超えて売ったときだけです。指輪やネックレスなどの宝飾品は対象外で、引用した条文に家族へ知らせる仕組みは出てきません。
+          </li>
+        </ul>
+        <p className="mt-3 flex flex-col gap-1 text-sm">
+          <a href="#exception" className="font-medium text-accent-strong hover:underline">
+            1万円未満の例外を条文で見る ↓
+          </a>
+          <a href="#records" className="font-medium text-accent-strong hover:underline">
+            売った記録が残るところを見る ↓
+          </a>
+        </p>
+      </section>
 
       <p className="mb-8 text-base leading-relaxed">
         金を売ろうとすると、どの店でも身分証を求められます。「身分証なしで売れる店」を探している人もいますが、まず法律が何を求めているかを条文で確かめました。結果として、求めていない場合があります。
@@ -128,7 +156,7 @@ export default function IdentityCheckPage() {
       </section>
 
       {/* ---- 2. 例外 ---- */}
-      <section className="mb-10">
+      <section id="exception" className="mb-10 scroll-mt-20">
         <h2 className="font-serif-jp mb-3 text-lg font-semibold">例外として、1万円未満は要りません</h2>
         <p className="mb-3 text-base leading-relaxed">同じ第15条の第2項に、例外が置かれています。</p>
         <Quote entry={IDENTITY_QUOTES.exception} />
@@ -210,7 +238,7 @@ export default function IdentityCheckPage() {
       </section>
 
       {/* ---- 6. 記録が残るところ ---- */}
-      <section className="mb-10">
+      <section id="records" className="mb-10 scroll-mt-20">
         <h2 className="font-serif-jp mb-3 text-lg font-semibold">売ったことは、どこに記録が残るか</h2>
         <p className="mb-3 text-base leading-relaxed">
           「家族や税務署に知られずに売れるか」を気にする人もいます。ここまでの条文から、記録が残るところを並べると次の3つです。
