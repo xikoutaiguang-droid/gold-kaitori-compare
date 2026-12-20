@@ -119,7 +119,7 @@ export default function NearbyPage() {
               href="/column/multiple-quotes"
               className="underline underline-offset-2 hover:text-accent"
             >
-              「金買取の相見積もり ― 売る前にできる5つの準備」
+              「金買取の相見積もり、何社に聞けば足りる？」
             </Link>
             にまとめています。
           </p>

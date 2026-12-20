@@ -57,8 +57,9 @@ function Quote({ entry }: { entry: PrepQuote }) {
 }
 
 export const metadata: Metadata = {
-  title: "金買取の相見積もり ― 売る前にできる5つの準備",
+  title: "金買取の相見積もり、何社に聞けば足りる？ 店の差と売る前の5つの準備",
   description:
+    "金買取の相見積もりは、1社から2社に増やすのがいちばん効きます。" +
     "同じ日の同じ品物でも、店によって1gあたりの金額は違います。その差を毎日の記録から測り、" +
     "相見積もりにどれだけの意味があるか、何社に聞けば最高値に近づくか、毎日同じ単価を出していて比べても意味の薄い店の組はどこかを数字で出しました。" +
     "磨いても単価が上がらないことなど、やっても効かない準備も各社の記載から区別しています。",
@@ -112,10 +113,44 @@ export default function MultipleQuotesColumnPage() {
         </Link>
       </p>
       <h1 className="font-serif-jp mb-3 text-xl font-semibold leading-snug sm:text-2xl">
-        金買取の相見積もり ― 売る前にできる5つの準備
+        金買取の相見積もり、何社に聞けば足りる？ 店の差と売る前の5つの準備
       </h1>
 
       <ColumnHero href={PATH} />
+
+      {/* ---- 0. 先に答え(「金 買取 見積もり」「相見積もり」で来た人向け) ---- */}
+      {k18 && qcK18 && (
+        <section className="mb-10 rounded-2xl border border-accent/30 bg-accent-soft/40 p-4 sm:p-5">
+          <h2 className="font-serif-jp mb-2 text-base font-semibold">先に答え：金買取の見積もりは、何社に取ればよいか</h2>
+          <ul className="flex list-disc flex-col gap-1.5 pl-5 text-sm leading-relaxed">
+            <li>
+              同じ日でも、{PURITY_LABELS.k18}の公表価格は{k18.count}社で1gあたり最大{yen(k18.range)}円違います。
+              {EXAMPLE_GRAMS}gなら{yen(k18.range * EXAMPLE_GRAMS)}円、上下1社ずつを外しても
+              {yen(k18.trimmedRange * EXAMPLE_GRAMS)}円です。
+            </li>
+            <li>
+              価格を知らずに選んだ店に聞いたとき、その日の最高値との差は、{PURITY_LABELS.k18}を{EXAMPLE_GRAMS}gで見ると、1社だけなら平均{yen(qcK18.shortfall[0] * EXAMPLE_GRAMS)}円、2社なら
+              {yen(qcK18.shortfall[1] * EXAMPLE_GRAMS)}円、3社なら{yen(qcK18.shortfall[2] * EXAMPLE_GRAMS)}
+              円でした（{qcK18.days}日の記録から計算）。
+              {gain12 > gain23
+                ? "縮み方がいちばん大きいのは、1社から2社に増やしたときです。"
+                : "この期間は、3社目まで聞く意味がはっきりありました。"}
+            </li>
+            <li>
+              今日の公表価格で高い側の2〜3社に絞ってから、実際に品物を見せて手取りで比べてください。公表価格は品物を見る前の参考値です。
+            </li>
+            <li>磨いても単価は上がりません。準備で効くのは、どの店に持っていくかです。</li>
+          </ul>
+          <p className="mt-3 flex flex-col gap-1 text-sm">
+            <a href="#how-many" className="font-medium text-accent-strong hover:underline">
+              何社に聞けばどこまで近づくか（純度別の表） ↓
+            </a>
+            <a href="#steps" className="font-medium text-accent-strong hover:underline">
+              今日、{PURITY_LABELS.k18}を高く買う順の5社と、見積もりの手順を見る ↓
+            </a>
+          </p>
+        </section>
+      )}
 
       <p className="mb-4 text-base leading-relaxed">
         売る前にできることは、思っているより少ないです。磨いても、持っていく時間を選んでも、金額はほとんど変わりません。
@@ -181,7 +216,7 @@ export default function MultipleQuotesColumnPage() {
 
       {/* ---- 1.5 何社に聞けばよいか ---- */}
       {qc && qcK18 && (
-        <section className="mb-10">
+        <section id="how-many" className="mb-10 scroll-mt-20">
           <h2 className="font-serif-jp mb-3 text-lg font-semibold">
             何社に見積もりを取れば、いちばん高い店に近づくか
           </h2>
@@ -482,7 +517,7 @@ export default function MultipleQuotesColumnPage() {
       </section>
 
       {/* ---- 7. 手順 ---- */}
-      <section className="mb-10">
+      <section id="steps" className="mb-10 scroll-mt-20">
         <h2 className="font-serif-jp mb-3 text-lg font-semibold">やることは、この順番です</h2>
         <ol className="mb-3 list-decimal space-y-2 rounded-xl border border-border bg-surface p-4 pl-9 text-sm leading-relaxed">
           <li>

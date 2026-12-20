@@ -120,7 +120,7 @@ export const COLUMNS: ColumnEntry[] = [
   },
   {
     href: "/column/multiple-quotes",
-    title: "金買取の相見積もり ― 売る前にできる5つの準備",
+    title: "金買取の相見積もり、何社に聞けば足りる？ 店の差と売る前の5つの準備",
     desc: "同じ品物でも店で査定額は違います。相見積もりの取り方を中心に、売る前にできる5つの準備",
   },
   {
