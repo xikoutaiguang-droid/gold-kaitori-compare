@@ -4,6 +4,13 @@ export interface RegionPageConfig {
   slug: string;
   region: Region;
   label: string;
+  /**
+   * タイトル・見出しに使う呼び名。省けば label。
+   * 「金 買取 価格 京都」(28日で23回表示・88位)で来る人に、近畿のページが京都を
+   * 含むことがタイトルで分かるようにする。京都府内の店舗の有無は社ごとに違うので、
+   * 導入文と「先に答え」でそれを書く。
+   */
+  headingLabel?: string;
   intro: string;
 }
 
@@ -51,6 +58,7 @@ export const REGION_PAGES: RegionPageConfig[] = [
     slug: "kansai",
     region: "近畿",
     label: "近畿(関西)",
+    headingLabel: "近畿(京都・大阪・兵庫)",
     intro:
       "掲載社のうち、大阪に店舗があるのはリファスタ(心斎橋)・ゴールドミセス・ネクサス(十三)・まねきや(あべの)など、関西に4店舗あるのがゴールドプラザ、大阪・神戸に店舗があるのがギャラリーレアです。京都府内に店舗があるかは社ごとに違うため、各社の店舗一覧で確かめてください。",
   },

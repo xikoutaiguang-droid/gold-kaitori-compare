@@ -11,6 +11,7 @@ import Link from "next/link";
 import { getCompaniesForIndex } from "@/lib/companyPages";
 import { measureRegionSpread, REGION_SPREAD_GRAMS } from "@/lib/regionSpread";
 import { PURITY_LABELS } from "@/lib/types";
+import { shippingBuyers } from "@/lib/services";
 
 /** 2026-10-04 を 2026年10月4日 にする */
 const jpDate = (iso: string | null) => {
@@ -33,10 +34,15 @@ export async function generateMetadata({
   const { region: slug } = await params;
   const config = getRegionPageBySlug(slug);
   if (!config) return {};
+  const heading = config.headingLabel ?? config.label;
+  const k18 = measureRegionSpread(config.region).rows.find((r) => r.purity === "k18");
+  const gap = k18
+    ? `今日の18金は、${k18.count}社の最高値と最安値で${REGION_SPREAD_GRAMS}gあたり${yen(k18.range * REGION_SPREAD_GRAMS)}の差です。`
+    : "";
 
   return {
-    title: `${config.label}の金・貴金属買取相場比較｜対応買取店一覧`,
-    description: `${config.label}エリアに対応する金・貴金属買取店の1gあたり買取参考価格を比較できます。${config.intro}`,
+    title: `${heading}の金買取価格・相場比較｜今日の1g単価と店ごとの差`,
+    description: `${heading}で売れる金・貴金属買取店の、今日の1gあたり公表価格を比較。${gap}${config.intro}`,
     alternates: { canonical: `/compare/${config.slug}` },
   };
 }
@@ -56,25 +62,69 @@ export default async function RegionComparePage({
   const inRegion = getCompaniesForIndex().filter(
     (c) => c.regions.includes(config.region) || c.regions.includes("全国"),
   );
+  const heading = config.headingLabel ?? config.label;
+  // 「先に答え」用。地域を名指しで挙げている店のうち、18金でいちばん上の店
+  const topRegional = spread.regionalShops.find((s) => s.cells.k18);
+  // この地域で売れる店のうち、宅配の案内を公式サイトで確認できて今日の18金を公表している社(単価の高い順)。
+  // 地域外の社まで数えると、表に無い店が「いちばん高い」と出て食い違う
+  const inRegionIds = new Set(inRegion.map((c) => c.id));
+  const shipping = shippingBuyers("k18").filter((o) => o.price !== null && inRegionIds.has(o.id));
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-6 sm:py-10">
       <JsonLd
         data={breadcrumbJsonLd([
           { name: "買取店を比較", path: "/compare" },
-          { name: `${config.label}の買取相場`, path: `/compare/${slug}` },
+          { name: `${heading}の買取相場`, path: `/compare/${slug}` },
         ])}
       />
       <h1 className="font-serif-jp mb-2 text-xl font-semibold sm:text-2xl">
-        {config.label}の金・貴金属買取相場比較
+        {heading}の金買取価格・相場比較
       </h1>
       <p className="mb-6 text-base text-muted">{config.intro}</p>
+
+      {/* 先に答え。地域ページは表から始まり、「この地域でどこに売ればいくら違うのか」が
+          表を読み解かないと分からなかった(「金 買取 価格 京都」88位)。
+          数字はすべて下の節と同じ計算(measureRegionSpread)と、宅配の確認記録から毎ビルド出す。
+          並びは価格だけで、提携の有無は見ない。 */}
+      {k18 && (
+        <section className="mb-8 rounded-2xl border border-accent/30 bg-accent-soft/40 p-4 sm:p-5">
+          <h2 className="font-serif-jp mb-2 text-base font-semibold">
+            先に答え：{config.label}で金を売ると、店によっていくら違うか
+          </h2>
+          <ul className="flex list-disc flex-col gap-1.5 pl-5 text-sm leading-relaxed">
+            <li>
+              {config.label}で売れる店(全国対応の店を含む){k18.count}社の18金の公表価格は、いちばん高い{k18.high.name}が1gあたり{yen(k18.high.price)}、まん中の店が{yen(k18.median)}、いちばん低い店が{yen(k18.low.price)}です。
+              {REGION_SPREAD_GRAMS}gの品なら、まん中の店と最高値の店で{yen(k18.upside * REGION_SPREAD_GRAMS)}、最安と最高で{yen(k18.range * REGION_SPREAD_GRAMS)}の差です。
+            </li>
+            {topRegional?.cells.k18 && (
+              <li>
+                全国対応ではなく{config.label}を名指しで対応地域にしている店のうち、18金でいちばん上は{topRegional.name}の{topRegional.cells.k18.count}社中{topRegional.cells.k18.rank}位です。地元の店だから高い、とは限りません。
+              </li>
+            )}
+            {shipping.length > 0 && (
+              <li>
+                近くに店舗が無くても、このうち宅配買取の案内を公式サイトで確認できた社が{shipping.length}社あります(今日の18金でいちばん高いのは{shipping[0].name}の{yen(shipping[0].price as number)})。送る前に返送料やキャンセルの条件を確かめてください(
+                <Link href="/column/mail-in-purchase" className="underline underline-offset-2">
+                  宅配買取の注意点
+                </Link>
+                )。
+              </li>
+            )}
+          </ul>
+          <p className="mt-3 text-sm">
+            <a href="#spread" className="font-medium text-accent-strong hover:underline">
+              純度ごとの最高値と中央値を見る ↓
+            </a>
+          </p>
+        </section>
+      )}
       <CompanyTable companies={companies} initialRegion={config.region} />
 
       {/* 地域ページは導入文と表だけで、表から何を読めばいいかが書かれていなかった。
           その地域で売れる店の中で、どこを選ぶかで金額がいくら動くかを毎ビルド測る。 */}
       {spread.rows.length > 0 && (
-        <section className="mt-12 border-t border-border pt-8">
+        <section id="spread" className="mt-12 scroll-mt-20 border-t border-border pt-8">
           <h2 className="font-serif-jp mb-3 text-lg font-semibold">
             {config.label}で売るとき、店を選ぶとどれだけ違うか
           </h2>
