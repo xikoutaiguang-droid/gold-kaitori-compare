@@ -183,6 +183,13 @@ async function main() {
     lines.push("  取得先のページを見て、本当にその価格になったのかを確かめてください。");
     lines.push("  正しければ `node scripts/scrape/index.mjs <会社ID>` と1社だけ実行すれば書き込めます。");
   }
+  // 桁違いの純度だけ外した社。その純度が表から消えるだけで誤った値は出ないので、報告にとどめる。
+  const partial = (status?.sources ?? []).filter((s) => s.droppedPurities?.length && !s.rejected);
+  if (partial.length) {
+    lines.push("", `桁違いの純度だけ外して書き込んだソース (${partial.length}件):`);
+    for (const p of partial) lines.push(`  - ${p.id}: ${p.droppedReason}`);
+    lines.push("  取得先のページの誤記か、読み取りの誤りです。何日も続くようならページを見て確かめてください。");
+  }
   if (stale.length) {
     lines.push("", `${MAX_AGE_DAYS}日より古い価格 (${stale.length}社):`);
     for (const c of stale) lines.push(`  - ${c.name} (${c.id}): ${c.at} / ${c.age}日前`);
@@ -235,7 +242,7 @@ async function main() {
     lines.push("  表示は正しいままなので、このジョブは落としません。");
   }
 
-  if (!failures.length && !stale.length && !rejected.length && !campaignBlocking.length && !campaignNotes.length) {
+  if (!failures.length && !stale.length && !rejected.length && !partial.length && !campaignBlocking.length && !campaignNotes.length) {
     lines.push("", "全ソース正常。古い価格もキャンペーンの確認漏れもありません。");
   }
 

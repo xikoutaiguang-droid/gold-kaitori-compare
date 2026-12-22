@@ -156,7 +156,7 @@ async function main() {
   const companies = await loadCompanies();
   // 更新前の値を控えておく。取得後に「その社だけ市場と違う動き方をしていないか」を見るため。
   const before = new Map(
-    companies.map((c) => [c.id, { prices: { ...(c.priceData?.prices ?? {}) }, updatedAt: c.priceData?.updatedAt }]),
+    companies.map((c) => [c.id, { prices: { ...(c.priceData?.prices ?? {}) }, updatedAt: c.priceData?.updatedAt, fetchedAt: c.priceData?.fetchedAt }]),
   );
 
   const targets = staleOnly
@@ -223,7 +223,7 @@ async function main() {
   } catch (err) {
     console.error(`[判定] 日次の記録を読めませんでした(${err.message})。他社に対する位置は見ません。`);
   }
-  const { rejected, recovered, market, sample } = rejectImplausible(companies, before, {
+  const { rejected, partial, recovered, market, sample } = rejectImplausible(companies, before, {
     singleSource: Boolean(only),
     history,
   });
@@ -244,6 +244,14 @@ async function main() {
       `[判定] ${r.id}: 前回から${r.pct.toFixed(1)}%動きましたが、他社に対する位置はいつもと` +
         `${r.shift.toFixed(1)}%しか違わないので書き込みました(前回の値のほうがずれていたとみられます)。`,
     );
+  }
+  for (const p of partial) {
+    console.warn(`[一部却下] ${p.id}: ${p.reason}。この純度だけ外し、残りを書き込みます。`);
+    const row = status.find((s) => s.id === p.id);
+    if (row) {
+      row.droppedPurities = p.purities;
+      row.droppedReason = p.reason;
+    }
   }
   for (const r of rejected) {
     console.error(`[却下] ${r.id}: ${r.reason}`);

@@ -14,6 +14,7 @@ import {
 } from "@/lib/weekendQuotes";
 
 const PATH = "/column/weekend";
+const TITLE = "金は土日・祝日・年末年始に売ると損？ 買取価格が動く日の記録";
 
 /**
  * 引用は lib/weekendQuotes.ts に置いてある。
@@ -41,29 +42,27 @@ function Quote({ entry }: { entry: WeekendQuote }) {
   );
 }
 
-// 見出しの数字も測った結果から作る。記録が伸びれば日曜が0%でなくなる日も来るので、
+// 説明文の数字は測った結果から作る。記録が伸びれば日曜の割合も変わるので、
 // 「日曜は動かない」と決め打ちで書かない。
 export function generateMetadata(): Metadata {
   const m = measureWeekend("k24");
   if (!m) {
     return {
-      title: "土日に金を売ると損をするのか",
+      title: TITLE,
       description:
         "土日に各社の買取価格がどう動くかを、毎日記録している価格から測ります。",
       alternates: { canonical: PATH },
     };
   }
   const sun = m.sundayChangedPct;
-  const title =
-    sun === 0
-      ? "日曜は、どの店も金の買取価格を1円も変えていない"
-      : `日曜に買取価格を変える店は${sun}%しかない`;
   return {
-    title,
+    title: TITLE,
     description:
       `掲載社の公表買取価格を${m.days}日間記録し、曜日ごとに測りました。` +
       `前日と違う値を出した社の割合は、平日が${m.weekdayChangedPct}%、土曜が${m.saturdayChangedPct}%、` +
-      `日曜が${sun}%です。土日に表示されている単価がいつのものか、週明けにどれだけ動くかをまとめています。`,
+      `日曜が${sun}%` +
+      (m.holidayChangedPct !== null ? `、祝日が${m.holidayChangedPct}%` : "") +
+      `です。土日や祝日に表示されている単価がいつのものか、週明けにどれだけ動くかをまとめています。`,
     alternates: { canonical: PATH },
   };
 }
@@ -110,14 +109,38 @@ export default function WeekendPage() {
       </p>
 
       <h1 className="font-serif-jp mb-3 text-2xl font-semibold leading-snug sm:text-3xl">
-        {String(meta.title)}
+        {TITLE}
       </h1>
 
       <ColumnHero href="/column/weekend" />
 
       <p className="mb-8 text-base leading-relaxed">
-        土日に売ると損をするのか、という疑問があります。各社の公式サイトを見ても、そこに出ているのは今日の数字だけなので答えは出ません。掲載社の価格を{m.days}日ぶん記録してあるので、曜日ごとに測りました。
+        土日や祝日に売ると損をするのか、という疑問があります。各社の公式サイトを見ても、そこに出ているのは今日の数字だけなので答えは出ません。掲載社の価格を{m.days}日ぶん記録してあるので、曜日ごとに測りました。
       </p>
+
+      {/* ---- 0. 先に答え ---- */}
+      <section className="mb-10 rounded-2xl border border-accent/30 bg-accent-soft/40 p-4 sm:p-5">
+        <h2 className="font-serif-jp mb-2 text-base font-semibold">先に答え：休みの日に売ると損か</h2>
+        <ul className="flex list-disc flex-col gap-1.5 pl-5 text-sm leading-relaxed">
+          <li>
+            休みの日だから必ず損、ということはありません。日曜と祝日は、多くの店が<strong>前の営業日の単価のまま</strong>です。前日と違う24金の単価を出した社は、平日の{pct(m.weekdayChangedPct)}に対して、土曜{pct(m.saturdayChangedPct)}、日曜{pct(m.sundayChangedPct)}
+            {m.holidayChangedPct !== null && `、祝日${pct(m.holidayChangedPct)}`}でした。
+          </li>
+          <li>
+            休みのあいだに動いた相場は、休み明けの単価にまとめて出ます。上がることも下がることもあり、どちらになるかは前もって分かりません。
+          </li>
+          <li>
+            年末年始は、店が開いているかと、出ている単価が何日のものかを先に確かめてください。
+          </li>
+        </ul>
+        {m.holidays.length > 0 && (
+          <p className="mt-3 text-sm">
+            <a href="#holidays" className="font-medium text-accent-strong hover:underline">
+              祝日の記録と、年末年始に売るときに確かめることを見る ↓
+            </a>
+          </p>
+        )}
+      </section>
 
       {/* ---- 1. 日曜 ---- */}
       <section className="mb-10">
@@ -126,7 +149,7 @@ export default function WeekendPage() {
           <p className="text-sm text-muted">前日と1円でも違う値を出した社の割合</p>
           <dl className="mt-2 flex flex-wrap items-baseline gap-x-6 gap-y-2">
             {[
-              { k: "平日(月〜金)", v: m.weekdayChangedPct },
+              { k: "平日(祝日を除く)", v: m.weekdayChangedPct },
               { k: "土曜", v: m.saturdayChangedPct },
               { k: "日曜", v: m.sundayChangedPct },
             ].map((row) => (
@@ -206,9 +229,9 @@ export default function WeekendPage() {
       {/* ---- 4. 週明け ---- */}
       {m.weekendGaps.length > 0 && (
         <section className="mb-10">
-          <h2 className="font-serif-jp mb-3 text-lg font-semibold">動かなかったぶんは、月曜にまとめて出ます</h2>
+          <h2 className="font-serif-jp mb-3 text-lg font-semibold">動かなかったぶんは、休み明けにまとめて出ます</h2>
           <p className="mb-3 text-base leading-relaxed">
-            値が止まっていても、世界の金相場は動いています。金曜から翌月曜までに、掲載社の単価がどれだけ変わったかを記録から拾いました。
+            値が止まっていても、世界の金相場は動いています。金曜から休み明けの最初の平日(ふつうは月曜、月曜が祝日ならその次の平日)までに、掲載社の24金の単価がどれだけ変わったかを記録から拾いました。
           </p>
           <ul className="mb-3 border-y border-border divide-y divide-border/60">
             {m.weekendGaps.map((g) => (
@@ -230,9 +253,60 @@ export default function WeekendPage() {
           {m.largestGap && Math.abs(m.largestGap.pct) > 0 && (
             <p className="text-base leading-relaxed">
               いちばん大きかったのは{jaDate(m.largestGap.from)}から{jaDate(m.largestGap.to)}の
-              <strong className="mx-1 tabular-nums">{signed(m.largestGap.pct)}</strong>です。土日の2日ぶんが週明けに一度に乗るので、平日1日ぶんより大きく動くことがあります。
+              <strong className="mx-1 tabular-nums">{signed(m.largestGap.pct)}</strong>です。休みのぶんが週明けに一度に乗るので、平日1日ぶんより大きく動くことがあります。
             </p>
           )}
+        </section>
+      )}
+
+      {/* ---- 祝日と年末年始 ---- */}
+      {m.holidays.length > 0 && (
+        <section id="holidays" className="mb-10 scroll-mt-20">
+          <h2 className="font-serif-jp mb-3 text-lg font-semibold">祝日と年末年始に売るとき</h2>
+          <p className="mb-3 text-base leading-relaxed">
+            記録している期間に、平日に重なった祝日が{m.holidays.length}日ありました。その日の日付で単価を出した社は平均{m.holidayPublishing?.toFixed(1)}社で、祝日を除く平日の{m.weekdayPublishing?.toFixed(1)}社より
+            {(m.holidayPublishing ?? 0) < (m.weekdayPublishing ?? 0) ? "少なくなっています" : "少なくはありませんでした"}。
+          </p>
+          <ul className="mb-3 border-y border-border divide-y divide-border/60">
+            {m.holidays.map((h) => (
+              <li key={h.date} className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5 py-2.5 text-sm">
+                <span className="grow">
+                  {jaDate(h.date)} {h.name}
+                </span>
+                <span className="shrink-0 tabular-nums">{h.publishing}社が公表</span>
+                <span className="w-full text-right text-xs tabular-nums text-muted">
+                  {h.moved === null
+                    ? "前日の記録が無く、比べられません"
+                    : `前日と比べられた${h.comparable}社中、値を変えたのは${h.moved}社`}
+                </span>
+              </li>
+            ))}
+          </ul>
+          <p className="mb-3 text-base leading-relaxed">
+            当サイトが各社の価格を記録し始めたのは{m.firstDate.slice(0, 4)}年{Number(m.firstDate.slice(5, 7))}月です。年末年始の記録は、たまり次第ここに足します。それまでは、上の祝日の動きを手がかりにしてください。年末年始に売るなら、次の3つを先に確かめると行き違いが減ります。
+          </p>
+          <ul className="mb-3 flex list-disc flex-col gap-1.5 pl-5 text-base leading-relaxed">
+            <li>
+              <strong>店が開いているか。</strong>年末年始の休みは店ごとに違い、同じ会社でも店舗で違うことがあります。公式サイトのお知らせか電話で確かめてください。
+            </li>
+            <li>
+              <strong>出ている単価が何日のものか。</strong>公表日が年内の日付のままなら、査定の日にその単価が使われるかを店に聞いてください。
+            </li>
+            <li>
+              <strong>宅配なら、いつ届いて、いつの単価で査定されるか。</strong>店が休みのあいだに届くと、査定は休み明けになることがあります。
+            </li>
+          </ul>
+          <p className="text-base leading-relaxed">
+            今日の単価とその公表日は、
+            <Link href="/price/k18" className="underline underline-offset-2 hover:text-accent">
+              18金
+            </Link>
+            や
+            <Link href="/price/k24" className="underline underline-offset-2 hover:text-accent">
+              24金
+            </Link>
+            のページに社ごとに並べています。
+          </p>
         </section>
       )}
 

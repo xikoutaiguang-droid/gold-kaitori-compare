@@ -32,6 +32,54 @@ function dayOf(iso: string): DayLabel {
   return DOW[new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]))).getUTCDay()];
 }
 
+/**
+ * 平日に重なる「国民の祝日」と振替休日・国民の休日(国民の祝日に関する法律)。元日は下の年末年始に入れる。
+ * 土日に重なる祝日は、もともと土日として数えているので入れない。
+ * 2028年の分は、春分・秋分の日が官報で決まってから足す。
+ */
+const WEEKDAY_HOLIDAYS: Record<string, string> = {
+  "2026-09-21": "敬老の日",
+  "2026-09-22": "国民の休日",
+  "2026-09-23": "秋分の日",
+  "2026-10-12": "スポーツの日",
+  "2026-11-03": "文化の日",
+  "2026-11-23": "勤労感謝の日",
+  "2027-01-11": "成人の日",
+  "2027-02-11": "建国記念の日",
+  "2027-02-23": "天皇誕生日",
+  "2027-03-22": "振替休日",
+  "2027-04-29": "昭和の日",
+  "2027-05-03": "憲法記念日",
+  "2027-05-04": "みどりの日",
+  "2027-05-05": "こどもの日",
+  "2027-07-19": "海の日",
+  "2027-08-11": "山の日",
+  "2027-09-20": "敬老の日",
+  "2027-09-23": "秋分の日",
+  "2027-10-11": "スポーツの日",
+  "2027-11-03": "文化の日",
+  "2027-11-23": "勤労感謝の日",
+};
+
+/** 12月31日〜1月3日。平日にも祝日にも混ぜない */
+function isYearEnd(iso: string): boolean {
+  return /-(12-31|01-0[1-3])$/.test(iso);
+}
+
+function addDays(iso: string, n: number): string {
+  return new Date(Date.parse(`${iso}T00:00:00Z`) + n * 86_400_000).toISOString().slice(0, 10);
+}
+
+export interface HolidayStat {
+  date: string;
+  name: string;
+  /** その日の日付で価格を公表した社数 */
+  publishing: number;
+  /** 前日と違う値を出した社数 / 前日と比べられた社数。前日の記録が無ければ null */
+  moved: number | null;
+  comparable: number;
+}
+
 function median(values: number[]): number | null {
   if (!values.length) return null;
   const a = [...values].sort((x, y) => x - y);
@@ -67,11 +115,19 @@ export interface WeekendMeasurement {
   byDay: DayStat[];
   /** 日曜に値を変えた社の割合(%)。0 なら「日曜はどこも動かない」 */
   sundayChangedPct: number | null;
-  /** 平日(月〜金)で値を変えた社の割合(%)の平均 */
+  /** 平日(月〜金。祝日と12/31〜1/3を除く)で値を変えた社の割合(%)の平均 */
   weekdayChangedPct: number | null;
   /** 土曜に値を変えた社の割合(%) */
   saturdayChangedPct: number | null;
-  /** 金曜から翌月曜までの、掲載社の中央値の変化率(%) */
+  /** 平日(祝日と12/31〜1/3を除く)に、その日の日付で価格を公表した社数の平均 */
+  weekdayPublishing: number | null;
+  /** 記録期間に入っている、平日に重なった祝日(日付の昇順) */
+  holidays: HolidayStat[];
+  /** 祝日に公表した社数の平均 */
+  holidayPublishing: number | null;
+  /** 祝日に値を変えた社の割合(%)。日ごとの割合の平均(曜日の数え方と同じ) */
+  holidayChangedPct: number | null;
+  /** 金曜から休み明けの最初の平日(ふつうは月曜)までの、掲載社の中央値の変化率(%) */
   weekendGaps: { from: string; to: string; pct: number; companies: number }[];
   /** weekendGaps のうち、動きがいちばん大きかったもの */
   largestGap: { from: string; to: string; pct: number; companies: number } | null;
@@ -88,12 +144,24 @@ export function measureWeekend(purity: Purity = "k24"): WeekendMeasurement | nul
   // 曜日ごとの「公表した社数」と「前日と違う値を出した社の割合」
   const publishing: Record<string, number[]> = {};
   const changed: Record<string, number[]> = {};
+  // 祝日と年末年始を除いた平日だけの分。曜日ごとの表は祝日も含めた実際の曜日で数える
+  const plainPublishing: number[] = [];
+  const plainChanged: number[] = [];
+  const holidays: HolidayStat[] = [];
 
   for (let i = 0; i < dates.length; i++) {
     const date = dates[i];
     const day = dayOf(date);
     const today = byDate.get(date) ?? {};
     (publishing[day] = publishing[day] ?? []).push(Object.keys(today).length);
+
+    const holidayName = WEEKDAY_HOLIDAYS[date];
+    const isPlainWeekday = !holidayName && !isYearEnd(date) && day !== "土" && day !== "日";
+    if (isPlainWeekday) plainPublishing.push(Object.keys(today).length);
+    const holiday: HolidayStat | null = holidayName
+      ? { date, name: holidayName, publishing: Object.keys(today).length, moved: null, comparable: 0 }
+      : null;
+    if (holiday) holidays.push(holiday);
 
     if (i === 0) continue;
     const prevDate = dates[i - 1];
@@ -110,7 +178,15 @@ export function measureWeekend(purity: Purity = "k24"): WeekendMeasurement | nul
       comparable++;
       if (now !== before) moved++;
     }
-    if (comparable > 0) (changed[day] = changed[day] ?? []).push((moved / comparable) * 100);
+    if (comparable > 0) {
+      const share = (moved / comparable) * 100;
+      (changed[day] = changed[day] ?? []).push(share);
+      if (isPlainWeekday) plainChanged.push(share);
+      if (holiday) {
+        holiday.moved = moved;
+        holiday.comparable = comparable;
+      }
+    }
   }
 
   const byDay: DayStat[] = DOW.map((day) => ({
@@ -121,17 +197,18 @@ export function measureWeekend(purity: Purity = "k24"): WeekendMeasurement | nul
     changedSamples: changed[day]?.length ?? 0,
   })).filter((d) => d.samples > 0);
 
-  const weekdayValues = (["月", "火", "水", "木", "金"] as DayLabel[]).flatMap((d) => changed[d] ?? []);
+  const holidayShares = holidays
+    .filter((h) => h.moved !== null)
+    .map((h) => ((h.moved as number) / h.comparable) * 100);
 
-  // 金曜 → 翌月曜。市場が閉まっている間に動いたぶんが、週明けにまとめて出る。
+  // 金曜 → 休み明けの最初の平日。市場が閉まっている間に動いたぶんが、週明けにまとめて出る。
   const weekendGaps: WeekendMeasurement["weekendGaps"] = [];
   for (const from of dates) {
     if (dayOf(from) !== "金") continue;
-    const to = dates.find(
-      (d) =>
-        (Date.parse(`${d}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / 86_400_000 === 3 && dayOf(d) === "月",
-    );
-    if (!to) continue;
+    // 月曜が祝日の週や年末年始は、月曜の値も止まったままなので、休み明けの最初の平日まで進める
+    let to = addDays(from, 3);
+    while (WEEKDAY_HOLIDAYS[to] || isYearEnd(to) || dayOf(to) === "土" || dayOf(to) === "日") to = addDays(to, 1);
+    if (!byDate.has(to)) continue;
     const a = byDate.get(from) ?? {};
     const b = byDate.get(to) ?? {};
     const pcts: number[] = [];
@@ -152,6 +229,7 @@ export function measureWeekend(purity: Purity = "k24"): WeekendMeasurement | nul
       : weekendGaps.reduce((best, g) => (Math.abs(g.pct) > Math.abs(best.pct) ? g : best));
 
   const round = (v: number | null) => (v === null ? null : Math.round(v));
+  const round1 = (v: number | null) => (v === null ? null : Math.round(v * 10) / 10);
 
   return {
     purity,
@@ -160,7 +238,11 @@ export function measureWeekend(purity: Purity = "k24"): WeekendMeasurement | nul
     lastDate: dates[dates.length - 1],
     byDay,
     sundayChangedPct: round(mean(changed["日"] ?? [])),
-    weekdayChangedPct: round(mean(weekdayValues)),
+    weekdayChangedPct: round(mean(plainChanged)),
+    weekdayPublishing: round1(mean(plainPublishing)),
+    holidays,
+    holidayPublishing: round1(mean(holidays.map((h) => h.publishing))),
+    holidayChangedPct: round(mean(holidayShares)),
     saturdayChangedPct: round(mean(changed["土"] ?? [])),
     weekendGaps,
     largestGap,

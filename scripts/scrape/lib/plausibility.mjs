@@ -114,7 +114,17 @@ const LEVEL_MAX_PEER_AGE_DAYS = 3;
  * 別の単位の値を拾った場合は必ず止まる。
  * 他社との比べを挟むのは、前回の値のほうが壊れていて、正しい値に戻った回を止めないため
  * (12/02の142,954円→14,993円がそれ)。比べる他社が足りない純度は、止める側に倒す。
+ *
+ * 一部の純度だけが桁違いのときは、その純度だけを落とす(2026-12-23に変更):
+ * 2026-12-22の3回の実行で、ベストライフのK9が60,946円、Pt900が66,578円になり、社ごと却下された。
+ * 同社と毎日ほぼ同額のキングラムは同じ日にK9 6,946円・Pt900 6,578円で、数字が1つ余分に入った形。
+ * 残る10純度も止めたため、相場が約1.7%下がったあとも前日の値が比較に残った。
+ * 桁違いの純度が全体の MAX_BROKEN_SHARE 以下なら、その純度だけを今回の値から外し
+ * (推測で直さない。前日の値を今日の値としても出さない)、残りは下の通常の判定に回す。
+ * それより多ければ別の表を拾った疑いがあるので、これまでどおり社ごと止める。
+ * 外した純度は次の回に「前回の値」が無いので、日次の記録の直近の値を前回の値として使う。
  */
+const MAX_BROKEN_SHARE = 1 / 3;
 const MAX_PURITY_JUMP_PCT = 50;
 const MAX_PURITY_LEVEL_PCT = 30;
 
@@ -189,11 +199,22 @@ function changePct(before, after) {
   return median(pcts);
 }
 
+/** 日次の記録にある、その社・その純度の直近の値(LEVEL_LOOKBACK_DAYS 日以内)。無ければ undefined */
+function lastRecorded(history, id, purity, now) {
+  for (let i = history.length - 1; i >= 0; i--) {
+    const age = ageInDays(history[i].date, now);
+    if (age === null || age > LEVEL_LOOKBACK_DAYS) continue;
+    const v = history[i].companies?.[id]?.[purity];
+    if (typeof v === "number" && v > 0) return v;
+  }
+  return undefined;
+}
+
 /**
  * 前回から MAX_PURITY_JUMP_PCT 以上動き、他社の同じ純度の中央値からも離れている純度。
  * 見つからなければ空配列。
  */
-function brokenPurities(companies, id, prevPrices, now) {
+function brokenPurities(companies, id, prevPrices, now, history) {
   const target = companies.find((c) => c.id === id);
   const peers = companies
     .filter((c) => c.id !== id)
@@ -204,7 +225,7 @@ function brokenPurities(companies, id, prevPrices, now) {
     .map((c) => c.priceData.prices);
   const broken = [];
   for (const [purity, v] of Object.entries(target?.priceData?.prices ?? {})) {
-    const prev = prevPrices?.[purity];
+    const prev = prevPrices?.[purity] ?? lastRecorded(history, id, purity, now);
     if (typeof v !== "number" || typeof prev !== "number" || prev <= 0) continue;
     const jump = (v / prev - 1) * 100;
     if (Math.abs(jump) < MAX_PURITY_JUMP_PCT) continue;
@@ -225,32 +246,50 @@ function brokenPurities(companies, id, prevPrices, now) {
  *        人が意図して上書きしに来た場合なので、判定しない(上の抜け道)。
  * @param options.history companyPriceHistory.json の entries(日付の昇順)。
  *        変化で引っかかった社が、他社に対していつもの位置にあるかを見るのに使う。
- * @returns { rejected, market, sample } 却下した社の一覧と、何を基準に判定したか
+ * @returns { rejected, partial, market, sample } 却下した社、一部の純度だけ外した社、何を基準に判定したか
  */
 export function rejectImplausible(companies, before, options = {}) {
   const now = options.now ?? new Date();
 
   // 1つの純度だけ桁違いの社を先に止める。市場の動きの材料にも入れない
   const rejected = [];
+  const partial = [];
+  const history = Array.isArray(options.history) ? options.history : [];
   if (!options.singleSource) {
     for (const c of companies) {
       const prev = before.get(c.id);
       if (!prev) continue;
       if (prev.updatedAt === c.priceData?.updatedAt && JSON.stringify(prev.prices) === JSON.stringify(c.priceData?.prices)) continue;
-      const broken = brokenPurities(companies, c.id, prev.prices, now);
+      const broken = brokenPurities(companies, c.id, prev.prices, now, history);
       if (broken.length === 0) continue;
+      const detail = broken
+        .map(
+          (b) =>
+            `${b.purity}が前回${b.prev.toLocaleString("ja-JP")}円から${b.value.toLocaleString("ja-JP")}円(${b.jump > 0 ? "+" : ""}${b.jump.toFixed(0)}%)` +
+            (b.level === null ? "(他社と比べられる社数が足りません)" : `、他社の中央値より${b.level > 0 ? "+" : ""}${b.level.toFixed(0)}%`),
+        )
+        .join("、");
+      if (broken.length / Object.keys(c.priceData.prices).length <= MAX_BROKEN_SHARE) {
+        const rest = { ...c.priceData.prices };
+        for (const b of broken) delete rest[b.purity];
+        c.priceData.prices = rest;
+        // 外した結果が前回と同じなら、同じ日のうちは取得時刻も戻す(中身の無いコミットを増やさない)
+        if (
+          prev.updatedAt === c.priceData.updatedAt &&
+          JSON.stringify(prev.prices) === JSON.stringify(rest) &&
+          prev.fetchedAt?.slice(0, 10) === now.toISOString().slice(0, 10)
+        ) {
+          c.priceData.fetchedAt = prev.fetchedAt;
+        }
+        partial.push({ id: c.id, purities: broken.map((b) => b.purity), reason: detail });
+        continue;
+      }
       c.priceData.prices = prev.prices;
       c.priceData.updatedAt = prev.updatedAt;
       rejected.push({
         id: c.id,
         reason:
-          broken
-            .map(
-              (b) =>
-                `${b.purity}が前回${b.prev.toLocaleString("ja-JP")}円から${b.value.toLocaleString("ja-JP")}円(${b.jump > 0 ? "+" : ""}${b.jump.toFixed(0)}%)` +
-                (b.level === null ? "(他社と比べられる社数が足りません)" : `、他社の中央値より${b.level > 0 ? "+" : ""}${b.level.toFixed(0)}%`),
-            )
-            .join("、") +
+          detail +
           `。桁ずれや別の表を拾った可能性があるため書き込みませんでした。前回(${prev.updatedAt})の値を残しています。` +
           `ページを見て正しければ、1社だけ実行すれば書き込めます。`,
       });
@@ -273,14 +312,13 @@ export function rejectImplausible(companies, before, options = {}) {
   }
 
   // 1社だけ指定して実行したときは、人が意図して上書きしに来ている。
-  if (options.singleSource) return { rejected: [], market: null, sample: moves.size };
+  if (options.singleSource) return { rejected: [], partial: [], market: null, sample: moves.size };
 
   // 今回いっしょに動いた社が足りないと、市場がどう動いたかを決められない。
   // 決められないことと、調べなくてよいことは別なので、基準を切り替えて続ける。
   const canCompare = moves.size >= MIN_SAMPLE;
   const market = canCompare ? median([...moves.values()]) : null;
   const recovered = [];
-  const history = Array.isArray(options.history) ? options.history : [];
 
   for (const [id, pct] of moves) {
     // 市場が分かるなら市場との差、分からないなら動いた幅そのものを見る。
@@ -317,7 +355,7 @@ export function rejectImplausible(companies, before, options = {}) {
     });
   }
 
-  return { rejected, recovered, market, sample: moves.size };
+  return { rejected, partial, recovered, market, sample: moves.size };
 }
 
 function levelNote(shift) {
