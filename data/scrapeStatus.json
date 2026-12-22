@@ -1,5 +1,5 @@
 {
-  "ranAt": "2026-12-21T19:33:55.316Z",
+  "ranAt": "2026-12-22T09:10:01.504Z",
   "ok": 21,
   "ng": 1,
   "sources": [
@@ -7,7 +7,7 @@
       "id": "otakaraya",
       "ok": true,
       "priceCount": 13,
-      "updatedAt": "2026-12-21",
+      "updatedAt": "2026-12-22",
       "warning": null
     },
     {
@@ -19,10 +19,9 @@
     },
     {
       "id": "kaitori-daikichi",
-      "ok": true,
-      "priceCount": 13,
-      "updatedAt": "2026-12-21",
-      "warning": null
+      "ok": false,
+      "skipped": false,
+      "error": "https://www.kaitori-daikichi.jp/list_gold/today_gold.json を 1回試して取得できませんでした: 403 Forbidden"
     },
     {
       "id": "e-daikoku",
@@ -34,14 +33,14 @@
       "id": "nanboya",
       "ok": true,
       "priceCount": 13,
-      "updatedAt": "2026-12-21",
+      "updatedAt": "2026-12-22",
       "warning": null
     },
     {
       "id": "jewel-cafe",
       "ok": true,
       "priceCount": 5,
-      "updatedAt": "2026-12-21",
+      "updatedAt": "2026-12-22",
       "warning": null
     },
     {
@@ -55,7 +54,7 @@
       "id": "kingram",
       "ok": true,
       "priceCount": 12,
-      "updatedAt": "2026-12-21",
+      "updatedAt": "2026-12-22",
       "warning": null
     },
     {
@@ -63,7 +62,9 @@
       "ok": true,
       "priceCount": 12,
       "updatedAt": "2026-12-22",
-      "warning": null
+      "warning": null,
+      "rejected": true,
+      "rejectReason": "k9が前回7,068円から60,946円(+762%)、他社の中央値より+777%、pt900が前回6,662円から66,578円(+899%)、他社の中央値より+912%。桁ずれや別の表を拾った可能性があるため書き込みませんでした。前回(2026-12-22)の値を残しています。ページを見て正しければ、1社だけ実行すれば書き込めます。"
     },
     {
       "id": "brand-revalue",
@@ -83,21 +84,21 @@
       "id": "galleryrare",
       "ok": true,
       "priceCount": 12,
-      "updatedAt": "2026-12-21",
+      "updatedAt": "2026-12-22",
       "warning": null
     },
     {
       "id": "manekiya",
       "ok": true,
       "priceCount": 13,
-      "updatedAt": "2026-12-21",
+      "updatedAt": "2026-12-22",
       "warning": null
     },
     {
       "id": "takayama78",
       "ok": true,
       "priceCount": 2,
-      "updatedAt": "2026-12-21",
+      "updatedAt": "2026-12-22",
       "warning": null
     },
     {
@@ -109,9 +110,10 @@
     },
     {
       "id": "nexus13",
-      "ok": false,
-      "skipped": false,
-      "error": "https://www.nexus13.co.jp/metals/ を 5回試して取得できませんでした: fetch failed (UND_ERR_CONNECT_TIMEOUT: Connect Timeout Error (attempted address: www.nexus13.co.jp:443, timeout: 10000ms)) / fetch failed (UND_ERR_CONNECT_TIMEOUT: Connect Timeout Error (attempted address: www.nexus13.co.jp:443, timeout: 10000ms)) / fetch failed (UND_ERR_CONNECT_TIMEOUT: Connect Timeout Error (attempted address: www.nexus13.co.jp:443, timeout: 10000ms)) / fetch failed (UND_ERR_CONNECT_TIMEOUT: Connect Timeout Error (attempted address: www.nexus13.co.jp:443, timeout: 10000ms)) / fetch failed (UND_ERR_CONNECT_TIMEOUT: Connect Timeout Error (attempted address: www.nexus13.co.jp:443, timeout: 10000ms))"
+      "ok": true,
+      "priceCount": 13,
+      "updatedAt": "2026-12-22",
+      "warning": null
     },
     {
       "id": "ginzaya",
@@ -124,7 +126,7 @@
       "id": "okuraya",
       "ok": true,
       "priceCount": 6,
-      "updatedAt": "2026-12-21",
+      "updatedAt": "2026-12-22",
       "warning": null
     },
     {
@@ -155,42 +157,42 @@
       "id": "rodeodrive",
       "ok": true,
       "priceCount": 13,
-      "updatedAt": "2026-12-21",
+      "updatedAt": "2026-12-22",
       "warning": null
     },
     {
       "id": "refasta",
       "ok": true,
       "priceCount": 13,
-      "updatedAt": "2026-12-21",
+      "updatedAt": "2026-12-22",
       "warning": null
     },
     {
       "id": "netoff",
       "ok": true,
       "priceCount": 8,
-      "updatedAt": "2026-12-21",
+      "updatedAt": "2026-12-22",
       "warning": null
     },
     {
       "id": "goldplaza",
       "ok": true,
       "priceCount": 12,
-      "updatedAt": "2026-12-21",
+      "updatedAt": "2026-12-22",
       "warning": null
     },
     {
       "id": "brandcom",
       "ok": true,
       "priceCount": 13,
-      "updatedAt": "2026-12-21",
+      "updatedAt": "2026-12-22",
       "warning": null
     },
     {
       "id": "sanoya",
       "ok": true,
       "priceCount": 9,
-      "updatedAt": "2026-12-21",
+      "updatedAt": "2026-12-22",
       "warning": null
     }
   ]
