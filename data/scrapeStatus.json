@@ -1,5 +1,5 @@
 {
-  "ranAt": "2026-12-22T17:18:17.294Z",
+  "ranAt": "2026-12-23T08:55:33.993Z",
   "ok": 21,
   "ng": 1,
   "sources": [
@@ -7,7 +7,7 @@
       "id": "otakaraya",
       "ok": true,
       "priceCount": 13,
-      "updatedAt": "2026-12-22",
+      "updatedAt": "2026-12-23",
       "warning": null
     },
     {
@@ -33,14 +33,14 @@
       "id": "nanboya",
       "ok": true,
       "priceCount": 13,
-      "updatedAt": "2026-12-22",
+      "updatedAt": "2026-12-23",
       "warning": null
     },
     {
       "id": "jewel-cafe",
       "ok": true,
       "priceCount": 5,
-      "updatedAt": "2026-12-22",
+      "updatedAt": "2026-12-23",
       "warning": null
     },
     {
@@ -54,7 +54,7 @@
       "id": "kingram",
       "ok": true,
       "priceCount": 12,
-      "updatedAt": "2026-12-22",
+      "updatedAt": "2026-12-23",
       "warning": null
     },
     {
@@ -64,10 +64,9 @@
       "updatedAt": "2026-12-23",
       "warning": null,
       "droppedPurities": [
-        "k9",
         "pt900"
       ],
-      "droppedReason": "k9が前回7,068円から60,946円(+762%)、他社の中央値より+777%、pt900が前回6,662円から66,578円(+899%)、他社の中央値より+912%"
+      "droppedReason": "pt900が前回6,662円から65,508円(+883%)、他社の中央値より+900%"
     },
     {
       "id": "brand-revalue",
@@ -94,14 +93,14 @@
       "id": "manekiya",
       "ok": true,
       "priceCount": 13,
-      "updatedAt": "2026-12-22",
+      "updatedAt": "2026-12-23",
       "warning": null
     },
     {
       "id": "takayama78",
       "ok": true,
       "priceCount": 2,
-      "updatedAt": "2026-12-22",
+      "updatedAt": "2026-12-23",
       "warning": null
     },
     {
@@ -115,14 +114,14 @@
       "id": "nexus13",
       "ok": true,
       "priceCount": 13,
-      "updatedAt": "2026-12-22",
+      "updatedAt": "2026-12-23",
       "warning": null
     },
     {
       "id": "ginzaya",
       "ok": true,
       "priceCount": 1,
-      "updatedAt": "2026-12-21",
+      "updatedAt": "2026-12-23",
       "warning": null
     },
     {
@@ -160,42 +159,42 @@
       "id": "rodeodrive",
       "ok": true,
       "priceCount": 13,
-      "updatedAt": "2026-12-22",
+      "updatedAt": "2026-12-23",
       "warning": null
     },
     {
       "id": "refasta",
       "ok": true,
       "priceCount": 13,
-      "updatedAt": "2026-12-22",
+      "updatedAt": "2026-12-23",
       "warning": null
     },
     {
       "id": "netoff",
       "ok": true,
       "priceCount": 8,
-      "updatedAt": "2026-12-22",
+      "updatedAt": "2026-12-23",
       "warning": null
     },
     {
       "id": "goldplaza",
       "ok": true,
       "priceCount": 12,
-      "updatedAt": "2026-12-22",
+      "updatedAt": "2026-12-23",
       "warning": null
     },
     {
       "id": "brandcom",
       "ok": true,
       "priceCount": 13,
-      "updatedAt": "2026-12-22",
+      "updatedAt": "2026-12-23",
       "warning": null
     },
     {
       "id": "sanoya",
       "ok": true,
       "priceCount": 9,
-      "updatedAt": "2026-12-22",
+      "updatedAt": "2026-12-23",
       "warning": null
     }
   ]
