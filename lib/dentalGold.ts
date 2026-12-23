@@ -1,4 +1,6 @@
 import dentalAlloy from "@/data/dentalAlloy.json";
+import dentalHistory from "@/data/dentalAlloyHistory.json";
+import { getCompanyPriceHistory } from "@/lib/companyHistory";
 import { measureSpread } from "@/lib/spread";
 
 /**
@@ -219,5 +221,80 @@ export function measureDental(): DentalMath | null {
     knownFloor,
     ratioToFloor: knownFloor === null ? null : (buyPerGram / knownFloor) * 100,
     ratioToMaterial: (buyPerGram / MATERIAL_PRICE.kinpara) * 100,
+  };
+}
+
+export interface DentalHistory {
+  points: { date: string; value: number }[];
+  first: { date: string; value: number };
+  latest: { date: string; value: number };
+  high: { date: string; value: number };
+  low: { date: string; value: number };
+  /** 最初の記録から最新までの変化率(%) */
+  changePct: number;
+  /**
+   * 同じ店の24金・パラジウムと並べた結果。3つの値が揃う日だけで計算する。
+   * 他社の中央値を使うと、店の値付けの違いが値動きに混ざるので使わない。
+   */
+  versus: {
+    from: string;
+    to: string;
+    days: number;
+    dentalPct: number;
+    goldPct: number;
+    palladiumPct: number;
+    /** 買取単価が、金12％＋パラジウム20％の額の何％か。日ごとの最小と最大 */
+    ratioMin: number;
+    ratioMax: number;
+  } | null;
+}
+
+const changeOf = (from: number, to: number) => ((to - from) / from) * 100;
+
+/** 歯科材の買取単価の値動き。記録が2週間分に満たなければ null */
+export function measureDentalHistory(): DentalHistory | null {
+  const { entries } = dentalHistory;
+  if (entries.length < 14) return null;
+
+  const points = entries.map((e) => ({ date: e.date, value: e.dental }));
+  const first = points[0];
+  const latest = points[points.length - 1];
+  const high = points.reduce((a, b) => (b.value > a.value ? b : a));
+  const low = points.reduce((a, b) => (b.value < a.value ? b : a));
+
+  const goldByDate = new Map(
+    getCompanyPriceHistory().entries.map((e) => [e.date, e.companies[dentalAlloy.companyId]?.k24]),
+  );
+  const complete = entries.flatMap((e) => {
+    const gold = goldByDate.get(e.date);
+    if (gold === undefined || e.palladium === null) return [];
+    const content =
+      (gold * KINPARA_COMPOSITION.goldPercent + e.palladium * KINPARA_COMPOSITION.palladiumPercent) /
+      100;
+    return [{ ...e, gold, palladium: e.palladium, ratio: (e.dental / content) * 100 }];
+  });
+  const a = complete[0];
+  const b = complete[complete.length - 1];
+
+  return {
+    points,
+    first,
+    latest,
+    high,
+    low,
+    changePct: changeOf(first.value, latest.value),
+    versus:
+      complete.length < 14
+        ? null
+        : {
+            from: a.date,
+            to: b.date,
+            days: complete.length,
+            dentalPct: changeOf(a.dental, b.dental),
+            goldPct: changeOf(a.gold, b.gold),
+            palladiumPct: changeOf(a.palladium, b.palladium),
+            ratioMin: Math.min(...complete.map((c) => c.ratio)),
+            ratioMax: Math.max(...complete.map((c) => c.ratio)),
+          },
   };
 }

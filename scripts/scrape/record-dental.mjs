@@ -19,6 +19,9 @@
  * 取れなかったら書き換えない。古い値を残して、取得できなかったことだけを残す。
  * 空で上書きすると、記事のほうが「公表している社は無い」という別の意味になる。
  *
+ * dentalAlloy.json は最新の1件だけ。値動きは dentalAlloyHistory.json に1日1件で積む
+ * (その日のうちに値が変わったら、後から取れた値で置き換える)。
+ *
  * 実行: node scripts/scrape/record-dental.mjs
  */
 import { readFile, writeFile } from "node:fs/promises";
@@ -30,12 +33,22 @@ import { todayJst } from "./lib/date.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const OUT = path.resolve(__dirname, "../../data/dentalAlloy.json");
+const HISTORY = path.resolve(__dirname, "../../data/dentalAlloyHistory.json");
 
 const URL = "https://kinkaimasu.jp/";
 
 function yen(text) {
   const n = Number(String(text).replace(/[^0-9]/g, ""));
   return Number.isFinite(n) && n > 0 ? n : null;
+}
+
+/** 日付(公式サイトの表示日)ごとに1件。読めないときは空で作り直さず、例外で止める */
+async function appendHistory(entry) {
+  const history = JSON.parse(await readFile(HISTORY, "utf8"));
+  history.entries = [...history.entries.filter((e) => e.date !== entry.date), entry].sort((a, b) =>
+    a.date.localeCompare(b.date),
+  );
+  await writeFile(HISTORY, `${JSON.stringify(history, null, 2)}\n`, "utf8");
 }
 
 async function main() {
@@ -90,6 +103,11 @@ async function main() {
   }
 
   await writeFile(OUT, `${JSON.stringify(next, null, 2)}\n`, "utf8");
+  await appendHistory({
+    date: updatedAt,
+    dental: dental.pricePerGram,
+    palladium: palladium?.pricePerGram ?? null,
+  });
   const before = prev?.dental?.pricePerGram;
   console.log(
     `歯科材 ${next.dental.pricePerGram.toLocaleString("ja-JP")}円/g` +

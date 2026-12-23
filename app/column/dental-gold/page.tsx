@@ -3,6 +3,7 @@ import Link from "next/link";
 import JsonLd from "@/components/JsonLd";
 import OtherColumns from "@/components/OtherColumns";
 import ColumnHero from "@/components/ColumnHero";
+import TrendChart from "@/components/TrendChart";
 import { articleJsonLd, columnBreadcrumb } from "@/lib/structuredData";
 import {
   DENTAL_CHECKED_AT,
@@ -12,12 +13,14 @@ import {
   SURVEYED_SHOPS,
   SHOP_QUOTES,
   measureDental,
+  measureDentalHistory,
   type DentalQuote,
 } from "@/lib/dentalGold";
 import { measureSpread } from "@/lib/spread";
 import { PURITY_LABELS } from "@/lib/types";
 
 const PATH = "/column/dental-gold";
+const TITLE = "金歯の買取価格は1gいくら？ 純金の単価にならない理由と値動きの記録";
 
 /**
  * 引用は lib/dentalGold.ts に置いてある。本文に文字列で書くと書き換えに気づけないので、
@@ -52,18 +55,20 @@ function Quote({ entry, highlight }: { entry: DentalQuote; highlight?: boolean }
 }
 
 export function generateMetadata(): Metadata {
+  const m = measureDental();
   return {
-    title: "金歯は売れます。ただし純金の単価ではありません",
+    title: TITLE,
     description:
-      "歯科で外した金歯を買い取ると書いている店はあります。ただし保険診療で使われてきたのは" +
-      "金12％以上の金銀パラジウム合金で、純金ではありません。厚生労働省の告示にある材料価格と、" +
-      "実際に公表されている買取単価、そして中身の金属から計算した額を並べました。",
+      (m ? `保険診療の金歯(金パラ)の買取単価は、公表している店で1gあたり${yen(m.buyPerGram)}円(${jpDate(m.buyUpdatedAt)})。` : "") +
+      "中身は金12％以上の金銀パラジウム合金で、純金の単価にはなりません。" +
+      "単価の値動きの記録と、厚生労働省の告示にある材料価格、中身の金属から計算した額を並べました。",
     alternates: { canonical: PATH },
   };
 }
 
 const yen = (n: number) => Math.round(n).toLocaleString("ja-JP");
 const pct = (n: number) => `${n.toFixed(1)}%`;
+const signedPct = (n: number) => `${n > 0 ? "+" : n < 0 ? "−" : ""}${Math.abs(n).toFixed(1)}%`;
 
 /** data/ の日付はISOで入っているので、本文に出すときは日本語の表記に直す */
 function jpDate(iso: string) {
@@ -74,6 +79,7 @@ function jpDate(iso: string) {
 export default function DentalGoldPage() {
   const meta = generateMetadata();
   const m = measureDental();
+  const history = measureDentalHistory();
   const k14 = measureSpread("k14");
 
   return (
@@ -87,7 +93,7 @@ export default function DentalGoldPage() {
       </p>
 
       <h1 className="font-serif-jp mb-3 text-2xl font-semibold leading-snug sm:text-3xl">
-        金歯は売れます。ただし純金の単価ではありません
+        {TITLE}
       </h1>
 
       <ColumnHero href={PATH} />
@@ -100,6 +106,36 @@ export default function DentalGoldPage() {
         <strong>日本の保険診療で使われてきた「金歯」は、純金ではありません</strong>
         。何が入っているのかは、厚生労働省の告示に品名として書かれています。そこから順に見ていきます。
       </p>
+
+      {/* ---- 0. 先に答え(「金歯 買取」「いくら」で来た人向け) ---- */}
+      {m && (
+        <section className="mb-10 rounded-2xl border border-accent/30 bg-accent-soft/40 p-4 sm:p-5">
+          <h2 className="font-serif-jp mb-2 text-base font-semibold">先に答え：金歯は1gいくらで売れるか</h2>
+          <ul className="flex list-disc flex-col gap-1.5 pl-5 text-sm leading-relaxed">
+            <li>
+              保険診療の金歯（金パラ）は、単価を公表している
+              <Link href="/company/refasta" className="underline underline-offset-2">
+                リファスタ
+              </Link>
+              で1gあたり<strong>{yen(m.buyPerGram)}円</strong>（{jpDate(m.buyUpdatedAt)}時点）です。金属だけの重さが2gなら{yen(m.buyPerGram * 2)}円、3gなら{yen(m.buyPerGram * 3)}円の計算です。
+            </li>
+            <li>
+              同じころの24金は1gあたり{yen(m.goldPerGram)}円（掲載{m.goldShops}社の中央値）。金歯の単価がずっと低いのは、この単価の品が金12％・パラジウム20％の合金だからです。
+            </li>
+            <li>
+              歯に使う金属は一種類ではなく、厚生労働省の一覧には14カラットの金合金も、銀が主体の合金も載っています。どれかで単価が変わるので、売る前に店で中身を確かめてもらってください。
+            </li>
+            {history && (
+              <li>
+                この単価は動きます。{jpDate(history.first.date)}からの記録では、{yen(history.low.value)}円から{yen(history.high.value)}円の間でした。
+                <a href="#history" className="underline underline-offset-2">
+                  値動きを見る ↓
+                </a>
+              </li>
+            )}
+          </ul>
+        </section>
+      )}
 
       {/* ---- 1. 買い取ると書いている社 ---- */}
       <section className="mb-10">
@@ -289,6 +325,66 @@ export default function DentalGoldPage() {
           </p>
         )}
       </section>
+
+      {/* ---- 4b. 値動き ---- */}
+      {history && (
+        <section id="history" className="mb-10 scroll-mt-20">
+          <h2 className="font-serif-jp mb-3 text-lg font-semibold">金歯の買取単価は、どう動いてきたか</h2>
+          <p className="mb-3 text-base leading-relaxed">
+            店のページに出ているのは今日の単価だけです。当サイトは{jpDate(history.first.date)}
+            から、リファスタの歯科材（金12％・パラジウム20％）の単価を日ごとに記録しています。
+          </p>
+          <div className="mb-3 rounded-xl border border-border bg-surface p-4">
+            <TrendChart points={history.points} />
+          </div>
+          <div className="mb-3 overflow-hidden rounded-xl border border-border">
+            <table className="w-full text-sm">
+              <thead>
+                <tr className="border-b border-border bg-surface text-left">
+                  <th className="px-3 py-2 font-medium">時点</th>
+                  <th className="px-3 py-2 font-medium">公表日</th>
+                  <th className="whitespace-nowrap px-3 py-2 text-right font-medium">1gの単価</th>
+                </tr>
+              </thead>
+              <tbody>
+                {[
+                  { label: "最初", ...history.first },
+                  { label: "最高", ...history.high },
+                  { label: "最安", ...history.low },
+                  { label: "最新", ...history.latest },
+                ].map((r) => (
+                  <tr key={r.label} className="border-b border-border last:border-b-0">
+                    <td className="whitespace-nowrap px-3 py-2">{r.label}</td>
+                    <td className="whitespace-nowrap px-3 py-2">{jpDate(r.date)}</td>
+                    <td className="px-3 py-2 text-right tabular-nums">{yen(r.value)}円</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p className="mb-3 text-base leading-relaxed">
+            最初の記録と比べると、いまは<strong>{signedPct(history.changePct)}</strong>です。最高と最安の差は1gあたり
+            {yen(history.high.value - history.low.value)}円で、3gなら{yen((history.high.value - history.low.value) * 3)}円になります。
+          </p>
+          {history.versus && (
+            <>
+              <p className="mb-3 text-base leading-relaxed">
+                中身の金属とも並べました。同じリファスタの単価で、3つとも記録がある{history.versus.days}日分のうち、最初（
+                {jpDate(history.versus.from)}）と最後（{jpDate(history.versus.to)}）を比べると、歯科材は
+                {signedPct(history.versus.dentalPct)}、24金は{signedPct(history.versus.goldPct)}、パラジウムは
+                {signedPct(history.versus.palladiumPct)}でした。金歯の値段を見るときは、金だけでなくパラジウムの相場も関わります。
+              </p>
+              <p className="text-base leading-relaxed">
+                金12％とパラジウム20％の分を同じ店の単価で足した額に対して、歯科材の単価はこの間ずっと
+                <strong>
+                  {pct(history.versus.ratioMin)}〜{pct(history.versus.ratioMax)}
+                </strong>
+                の範囲でした。前の節の割合と少し違うのは、あちらの24金が掲載社の中央値だからです。1社だけの記録なので、ほかの店も同じ割合とは言えません。
+              </p>
+            </>
+          )}
+        </section>
+      )}
 
       {/* ---- 5. 持ち込む前に ---- */}
       <section className="mb-10">

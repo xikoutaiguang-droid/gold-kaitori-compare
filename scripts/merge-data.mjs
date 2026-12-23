@@ -26,6 +26,7 @@
  *                               追加取得してから計算しているため、母数が大きい)。
  *     fxRate.json               同じ出どころの同じ値なので、どちらでもよい。手元を採る。
  *     futuresOutlook.json       同上。手元を採る。
+ *     dentalAlloyHistory.json   同上。手元を採る。
  *
  *   いまの値を持つもの … 新しいほうを採る。
  *     companies.json            社ごとに priceData.fetchedAt を比べる。
@@ -58,6 +59,7 @@ const DATE_SERIES = {
   "priceHistory.json": "preferTheirs",
   "fxRate.json": "preferOurs",
   "futuresOutlook.json": "preferOurs",
+  "dentalAlloyHistory.json": "preferOurs",
 };
 
 /** ファイル単位で新しいほうを採るもの。値は比べる時刻のキー */

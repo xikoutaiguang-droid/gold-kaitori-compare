@@ -1,0 +1,370 @@
+{
+  "notes": "リファスタが公表する歯科材(金12％・パラジウム20％)とパラジウム1000の買取単価(円/g)の記録。日付は公式サイトの表示日で、同じ日に値が変わったときは最後に取れた値。2026-12-23以前の分は data/dentalAlloy.json の git のコミット履歴から復元した。以後は scripts/scrape/record-dental.mjs が足す。",
+  "entries": [
+    {
+      "date": "2026-10-12",
+      "dental": 3339,
+      "palladium": 5292
+    },
+    {
+      "date": "2026-10-13",
+      "dental": 3441,
+      "palladium": 5433
+    },
+    {
+      "date": "2026-10-14",
+      "dental": 3427,
+      "palladium": 5368
+    },
+    {
+      "date": "2026-10-15",
+      "dental": 3376,
+      "palladium": 5251
+    },
+    {
+      "date": "2026-10-16",
+      "dental": 3415,
+      "palladium": 5370
+    },
+    {
+      "date": "2026-10-17",
+      "dental": 3397,
+      "palladium": 5343
+    },
+    {
+      "date": "2026-10-18",
+      "dental": 3397,
+      "palladium": 5343
+    },
+    {
+      "date": "2026-10-19",
+      "dental": 3421,
+      "palladium": 5352
+    },
+    {
+      "date": "2026-10-20",
+      "dental": 3374,
+      "palladium": 5311
+    },
+    {
+      "date": "2026-10-21",
+      "dental": 3352,
+      "palladium": 5250
+    },
+    {
+      "date": "2026-10-22",
+      "dental": 3321,
+      "palladium": 5113
+    },
+    {
+      "date": "2026-10-23",
+      "dental": 3191,
+      "palladium": 4917
+    },
+    {
+      "date": "2026-10-24",
+      "dental": 3062,
+      "palladium": 4732
+    },
+    {
+      "date": "2026-10-25",
+      "dental": 3062,
+      "palladium": 4732
+    },
+    {
+      "date": "2026-10-26",
+      "dental": 3191,
+      "palladium": 4935
+    },
+    {
+      "date": "2026-10-27",
+      "dental": 3212,
+      "palladium": 4925
+    },
+    {
+      "date": "2026-10-28",
+      "dental": 3237,
+      "palladium": 4884
+    },
+    {
+      "date": "2026-10-29",
+      "dental": 3212,
+      "palladium": 4822
+    },
+    {
+      "date": "2026-10-30",
+      "dental": 3164,
+      "palladium": 4711
+    },
+    {
+      "date": "2026-10-31",
+      "dental": 2996,
+      "palladium": 4475
+    },
+    {
+      "date": "2026-11-01",
+      "dental": 2996,
+      "palladium": 4475
+    },
+    {
+      "date": "2026-11-02",
+      "dental": 3085,
+      "palladium": 4640
+    },
+    {
+      "date": "2026-11-03",
+      "dental": 2936,
+      "palladium": 4428
+    },
+    {
+      "date": "2026-11-04",
+      "dental": 3068,
+      "palladium": 4391
+    },
+    {
+      "date": "2026-11-05",
+      "dental": 3220,
+      "palladium": 4742
+    },
+    {
+      "date": "2026-11-06",
+      "dental": 3184,
+      "palladium": 4721
+    },
+    {
+      "date": "2026-11-07",
+      "dental": 3184,
+      "palladium": 4721
+    },
+    {
+      "date": "2026-11-08",
+      "dental": 3184,
+      "palladium": 4721
+    },
+    {
+      "date": "2026-11-09",
+      "dental": 3248,
+      "palladium": 4904
+    },
+    {
+      "date": "2026-11-10",
+      "dental": 3283,
+      "palladium": 4900
+    },
+    {
+      "date": "2026-11-11",
+      "dental": 3228,
+      "palladium": 4879
+    },
+    {
+      "date": "2026-11-12",
+      "dental": 3214,
+      "palladium": 4904
+    },
+    {
+      "date": "2026-11-13",
+      "dental": 3136,
+      "palladium": 4772
+    },
+    {
+      "date": "2026-11-14",
+      "dental": 3001,
+      "palladium": 4578
+    },
+    {
+      "date": "2026-11-15",
+      "dental": 3001,
+      "palladium": 4578
+    },
+    {
+      "date": "2026-11-16",
+      "dental": 3086,
+      "palladium": 4666
+    },
+    {
+      "date": "2026-11-17",
+      "dental": 3070,
+      "palladium": 4594
+    },
+    {
+      "date": "2026-11-18",
+      "dental": 3004,
+      "palladium": 4472
+    },
+    {
+      "date": "2026-11-19",
+      "dental": 2939,
+      "palladium": 4426
+    },
+    {
+      "date": "2026-11-20",
+      "dental": 2779,
+      "palladium": 4192
+    },
+    {
+      "date": "2026-11-21",
+      "dental": 2731,
+      "palladium": 4124
+    },
+    {
+      "date": "2026-11-22",
+      "dental": 2731,
+      "palladium": 4124
+    },
+    {
+      "date": "2026-11-23",
+      "dental": 2731,
+      "palladium": 4124
+    },
+    {
+      "date": "2026-11-24",
+      "dental": 2859,
+      "palladium": 4223
+    },
+    {
+      "date": "2026-11-25",
+      "dental": 2753,
+      "palladium": 3978
+    },
+    {
+      "date": "2026-11-26",
+      "dental": 2792,
+      "palladium": 4080
+    },
+    {
+      "date": "2026-11-27",
+      "dental": 2791,
+      "palladium": 4090
+    },
+    {
+      "date": "2026-11-28",
+      "dental": 2623,
+      "palladium": 3860
+    },
+    {
+      "date": "2026-11-29",
+      "dental": 2623,
+      "palladium": 3860
+    },
+    {
+      "date": "2026-11-30",
+      "dental": 2898,
+      "palladium": 4253
+    },
+    {
+      "date": "2026-12-01",
+      "dental": 2839,
+      "palladium": 4172
+    },
+    {
+      "date": "2026-12-02",
+      "dental": 2862,
+      "palladium": 4253
+    },
+    {
+      "date": "2026-12-03",
+      "dental": 2946,
+      "palladium": 4538
+    },
+    {
+      "date": "2026-12-04",
+      "dental": 2977,
+      "palladium": 4538
+    },
+    {
+      "date": "2026-12-05",
+      "dental": 2977,
+      "palladium": 4538
+    },
+    {
+      "date": "2026-12-06",
+      "dental": 2977,
+      "palladium": 4538
+    },
+    {
+      "date": "2026-12-07",
+      "dental": 3048,
+      "palladium": 4670
+    },
+    {
+      "date": "2026-12-08",
+      "dental": 3022,
+      "palladium": 4558
+    },
+    {
+      "date": "2026-12-09",
+      "dental": 3008,
+      "palladium": 4477
+    },
+    {
+      "date": "2026-12-10",
+      "dental": 3001,
+      "palladium": 4396
+    },
+    {
+      "date": "2026-12-11",
+      "dental": 2920,
+      "palladium": 4360
+    },
+    {
+      "date": "2026-12-12",
+      "dental": 2920,
+      "palladium": 4360
+    },
+    {
+      "date": "2026-12-13",
+      "dental": 2920,
+      "palladium": 4360
+    },
+    {
+      "date": "2026-12-14",
+      "dental": 2948,
+      "palladium": 4335
+    },
+    {
+      "date": "2026-12-15",
+      "dental": 2914,
+      "palladium": 4218
+    },
+    {
+      "date": "2026-12-16",
+      "dental": 2933,
+      "palladium": 4263
+    },
+    {
+      "date": "2026-12-17",
+      "dental": 2917,
+      "palladium": 4253
+    },
+    {
+      "date": "2026-12-18",
+      "dental": 2955,
+      "palladium": 4396
+    },
+    {
+      "date": "2026-12-19",
+      "dental": 2854,
+      "palladium": 4256
+    },
+    {
+      "date": "2026-12-20",
+      "dental": 2854,
+      "palladium": 4256
+    },
+    {
+      "date": "2026-12-21",
+      "dental": 2935,
+      "palladium": 4426
+    },
+    {
+      "date": "2026-12-22",
+      "dental": 2917,
+      "palladium": 4406
+    },
+    {
+      "date": "2026-12-23",
+      "dental": 2889,
+      "palladium": 4345
+    }
+  ]
+}
