@@ -8,14 +8,15 @@ import { measureTimingVsShop } from "@/lib/timingVsShop";
 import RelatedColumns from "@/components/RelatedColumns";
 import JsonLd from "@/components/JsonLd";
 import { priceDatasetJsonLd } from "@/lib/structuredData";
-import { measureTrendSummary } from "@/lib/trendSummary";
+import { measureTrendSummary, TREND_PURITIES } from "@/lib/trendSummary";
+import { measureMonthlyTrend } from "@/lib/monthlyTrend";
 import { formatPriceDay } from "@/lib/companies";
 import { PURITY_LABELS } from "@/lib/types";
 
 export const metadata: Metadata = {
   title: "金は今が売り時？買取相場の推移で確認する",
   description:
-    `金・貴金属の買取相場の推移を、当サイトが${getPriceHistory().recordingStartedAt.slice(0, 4)}年${Number(getPriceHistory().recordingStartedAt.slice(5, 7))}月から毎日記録している各社の公表買取価格の平均で示します。K24・K18・プラチナの最高値と最安値の日付、1週間ごとの値、売るタイミングを考えるための材料をまとめています。投資助言ではありません。`,
+    `金・貴金属の買取相場の推移を、当サイトが${getPriceHistory().recordingStartedAt.slice(0, 4)}年${Number(getPriceHistory().recordingStartedAt.slice(5, 7))}月から毎日記録している各社の公表買取価格の平均で示します。K24・K18・プラチナの最高値と最安値の日付、月ごとの平均と為替の影響、1週間ごとの値、売るタイミングを考えるための材料をまとめています。投資助言ではありません。`,
   alternates: { canonical: "/trend" },
 };
 
@@ -71,7 +72,12 @@ export default function TrendPage() {
 
   const timing = measureTimingVsShop("k24");
   const summary = measureTrendSummary();
-  const day = (d: string) => formatPriceDay(d) ?? d;
+  const monthly = measureMonthlyTrend(TREND_PURITIES);
+  // 記録が年をまたぐと「9月4日」だけでは何年か分からない。最新の記録と違う年にだけ付ける
+  const latestYear = history.entries.at(-1)?.date.slice(0, 4);
+  const day = (d: string) =>
+    `${d.slice(0, 4) === latestYear ? "" : `${d.slice(0, 4)}年`}${formatPriceDay(d) ?? d}`;
+  const monthName = (m: string) => `${m.slice(0, 4)}年${Number(m.slice(5, 7))}月`;
   const sign = (v: number) => (v > 0 ? "+" : v < 0 ? "−" : "±");
   const yen = (v: number) => Math.abs(Math.round(v)).toLocaleString("ja-JP");
 
@@ -99,7 +105,7 @@ export default function TrendPage() {
       {summary && (
         <section className="mt-10">
           <h2 className="font-serif-jp mb-3 text-lg font-semibold">
-            {summary.startDate.slice(0, 4)}年{day(summary.startDate)}から、買取相場はどう動いたか
+            {summary.startDate.slice(0, 4)}年{formatPriceDay(summary.startDate)}から、買取相場はどう動いたか
           </h2>
           <p className="mb-4 text-sm leading-relaxed text-foreground/80">
             当サイトが毎日記録している各社の公表買取価格の平均で、{day(summary.startDate)}から{day(summary.endDate)}までの{summary.days}日間を見ると、
@@ -143,7 +149,75 @@ export default function TrendPage() {
             </table>
           </div>
 
-          <h3 className="mb-2 mt-6 text-base font-semibold">1週間ごとの値(各社平均・1gあたり)</h3>
+          <h3 id="monthly" className="mb-2 mt-8 scroll-mt-20 text-base font-semibold">
+            月ごとの買取相場と、動いた理由
+          </h3>
+          <p className="mb-4 text-sm leading-relaxed text-foreground/80">
+            同じ記録を月で区切りました。値動きの内訳は、取引所の金価格を為替で説明できる分とそれ以外に分けたものです。
+          </p>
+          <div className="flex flex-col gap-4">
+            {monthly.map((m) => (
+              <div key={m.month} className="rounded-2xl border border-border bg-surface p-4">
+                <h4 className="mb-2 flex flex-wrap items-baseline gap-x-2 text-base font-semibold">
+                  {monthName(m.month)}
+                  {m.isPartial && (
+                    <span className="text-xs font-normal text-muted">
+                      {Number(m.from.slice(8))}日〜{Number(m.to.slice(8))}日の記録
+                    </span>
+                  )}
+                </h4>
+                <table className="w-full text-sm">
+                  <thead>
+                    <tr className="border-b border-border text-xs text-muted">
+                      <th className="py-1.5 text-left font-medium">1gあたり</th>
+                      <th className="py-1.5 text-right font-medium">月の平均</th>
+                      <th className="py-1.5 text-right font-medium">最安〜最高</th>
+                      <th className="py-1.5 pl-2 text-right font-medium">{m.isFirst ? "記録開始から" : "前月末から"}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {TREND_PURITIES.map((p) => {
+                      const v = m.prices[p];
+                      if (!v) return null;
+                      return (
+                        <tr key={p} className="border-b border-border/60 last:border-b-0">
+                          <td className="py-1.5">{PURITY_LABELS[p]}</td>
+                          <td className="py-1.5 text-right font-semibold tabular-nums">
+                            {v.average.toLocaleString("ja-JP")}円
+                          </td>
+                          <td className="py-1.5 text-right text-xs tabular-nums text-muted">
+                            {v.low.value.toLocaleString("ja-JP")}〜
+                            <span className="inline-block">{v.high.value.toLocaleString("ja-JP")}円</span>
+                          </td>
+                          <td className="whitespace-nowrap py-1.5 pl-2 text-right tabular-nums">
+                            {sign(v.change)}
+                            {yen(v.change)}円
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+                {m.driver && (
+                  <p className="mt-3 text-xs leading-relaxed text-foreground/80">
+                    取引所の金価格は{day(m.driver.from)}から{day(m.driver.to)}までで{sign(m.driver.changeJpy)}
+                    {yen(m.driver.changeJpy)}円/g。うち為替で説明できる分が{sign(m.driver.fxPart)}
+                    {yen(m.driver.fxPart)}円、それ以外(金そのものの値段など)が{sign(m.driver.restPart)}
+                    {yen(m.driver.restPart)}円でした。
+                  </p>
+                )}
+              </div>
+            ))}
+          </div>
+          <p className="mt-3 text-xs leading-relaxed text-muted">
+            取引所の金価格は大阪取引所の金先物(スポット相当)の清算値段で、各社の買取価格とは別の数字です。為替は欧州中央銀行の公表値から計算したドル円を使っています。計算の式と1日ごとの内訳は
+            <Link href="/drivers" className="underline underline-offset-2 hover:text-accent">
+              値動きの理由のページ
+            </Link>
+            にあります。平均をとる社の顔ぶれが日によって少し違うため、変化の額にはその入れ替わりの分も含まれます。記録は{monthName(history.recordingStartedAt.slice(0, 7))}からなので、「毎年何月が高い」といった季節の傾向は、この表からは分かりません。
+          </p>
+
+          <h3 className="mb-2 mt-8 text-base font-semibold">1週間ごとの値(各社平均・1gあたり)</h3>
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
