@@ -1,7 +1,7 @@
 {
-  "ranAt": "2026-12-24T09:02:16.353Z",
-  "ok": 20,
-  "ng": 2,
+  "ranAt": "2026-12-24T14:00:55.006Z",
+  "ok": 21,
+  "ng": 1,
   "sources": [
     {
       "id": "otakaraya",
@@ -108,9 +108,10 @@
     },
     {
       "id": "nexus13",
-      "ok": false,
-      "skipped": false,
-      "error": "https://www.nexus13.co.jp/metals/ を 5回試して取得できませんでした: fetch failed (UND_ERR_CONNECT_TIMEOUT: Connect Timeout Error (attempted address: www.nexus13.co.jp:443, timeout: 10000ms)) / fetch failed (UND_ERR_CONNECT_TIMEOUT: Connect Timeout Error (attempted address: www.nexus13.co.jp:443, timeout: 10000ms)) / fetch failed (UND_ERR_CONNECT_TIMEOUT: Connect Timeout Error (attempted address: www.nexus13.co.jp:443, timeout: 10000ms)) / fetch failed (UND_ERR_CONNECT_TIMEOUT: Connect Timeout Error (attempted address: www.nexus13.co.jp:443, timeout: 10000ms)) / fetch failed (UND_ERR_CONNECT_TIMEOUT: Connect Timeout Error (attempted address: www.nexus13.co.jp:443, timeout: 10000ms))"
+      "ok": true,
+      "priceCount": 13,
+      "updatedAt": "2026-12-24",
+      "warning": null
     },
     {
       "id": "ginzaya",
