@@ -1,13 +1,13 @@
 {
-  "ranAt": "2026-12-23T16:55:20.294Z",
-  "ok": 21,
-  "ng": 1,
+  "ranAt": "2026-12-24T09:02:16.353Z",
+  "ok": 20,
+  "ng": 2,
   "sources": [
     {
       "id": "otakaraya",
       "ok": true,
       "priceCount": 13,
-      "updatedAt": "2026-12-23",
+      "updatedAt": "2026-12-24",
       "warning": null
     },
     {
@@ -33,14 +33,14 @@
       "id": "nanboya",
       "ok": true,
       "priceCount": 13,
-      "updatedAt": "2026-12-23",
+      "updatedAt": "2026-12-24",
       "warning": null
     },
     {
       "id": "jewel-cafe",
       "ok": true,
       "priceCount": 5,
-      "updatedAt": "2026-12-23",
+      "updatedAt": "2026-12-24",
       "warning": null
     },
     {
@@ -54,7 +54,7 @@
       "id": "kingram",
       "ok": true,
       "priceCount": 12,
-      "updatedAt": "2026-12-23",
+      "updatedAt": "2026-12-24",
       "warning": null
     },
     {
@@ -62,11 +62,7 @@
       "ok": true,
       "priceCount": 12,
       "updatedAt": "2026-12-24",
-      "warning": null,
-      "droppedPurities": [
-        "pt900"
-      ],
-      "droppedReason": "pt900が前回6,662円から65,508円(+883%)、他社の中央値より+900%"
+      "warning": null
     },
     {
       "id": "brand-revalue",
@@ -86,21 +82,21 @@
       "id": "galleryrare",
       "ok": true,
       "priceCount": 12,
-      "updatedAt": "2026-12-22",
+      "updatedAt": "2026-12-24",
       "warning": null
     },
     {
       "id": "manekiya",
       "ok": true,
       "priceCount": 13,
-      "updatedAt": "2026-12-23",
+      "updatedAt": "2026-12-24",
       "warning": null
     },
     {
       "id": "takayama78",
       "ok": true,
       "priceCount": 2,
-      "updatedAt": "2026-12-23",
+      "updatedAt": "2026-12-24",
       "warning": null
     },
     {
@@ -112,10 +108,9 @@
     },
     {
       "id": "nexus13",
-      "ok": true,
-      "priceCount": 13,
-      "updatedAt": "2026-12-23",
-      "warning": null
+      "ok": false,
+      "skipped": false,
+      "error": "https://www.nexus13.co.jp/metals/ を 5回試して取得できませんでした: fetch failed (UND_ERR_CONNECT_TIMEOUT: Connect Timeout Error (attempted address: www.nexus13.co.jp:443, timeout: 10000ms)) / fetch failed (UND_ERR_CONNECT_TIMEOUT: Connect Timeout Error (attempted address: www.nexus13.co.jp:443, timeout: 10000ms)) / fetch failed (UND_ERR_CONNECT_TIMEOUT: Connect Timeout Error (attempted address: www.nexus13.co.jp:443, timeout: 10000ms)) / fetch failed (UND_ERR_CONNECT_TIMEOUT: Connect Timeout Error (attempted address: www.nexus13.co.jp:443, timeout: 10000ms)) / fetch failed (UND_ERR_CONNECT_TIMEOUT: Connect Timeout Error (attempted address: www.nexus13.co.jp:443, timeout: 10000ms))"
     },
     {
       "id": "ginzaya",
@@ -128,7 +123,7 @@
       "id": "okuraya",
       "ok": true,
       "priceCount": 6,
-      "updatedAt": "2026-12-22",
+      "updatedAt": "2026-12-24",
       "warning": null
     },
     {
@@ -159,28 +154,28 @@
       "id": "rodeodrive",
       "ok": true,
       "priceCount": 13,
-      "updatedAt": "2026-12-23",
+      "updatedAt": "2026-12-24",
       "warning": null
     },
     {
       "id": "refasta",
       "ok": true,
       "priceCount": 13,
-      "updatedAt": "2026-12-23",
+      "updatedAt": "2026-12-24",
       "warning": null
     },
     {
       "id": "netoff",
       "ok": true,
       "priceCount": 8,
-      "updatedAt": "2026-12-23",
+      "updatedAt": "2026-12-24",
       "warning": null
     },
     {
       "id": "goldplaza",
       "ok": true,
       "priceCount": 12,
-      "updatedAt": "2026-12-23",
+      "updatedAt": "2026-12-24",
       "warning": null
     },
     {
@@ -194,7 +189,7 @@
       "id": "sanoya",
       "ok": true,
       "priceCount": 9,
-      "updatedAt": "2026-12-23",
+      "updatedAt": "2026-12-24",
       "warning": null
     }
   ]
