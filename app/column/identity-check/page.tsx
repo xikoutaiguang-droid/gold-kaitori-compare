@@ -82,6 +82,7 @@ export function generateMetadata(): Metadata {
     title: "金買取で身分証は必要？ 1万円未満の例外と、売った記録が残るところ",
     description:
       "金を売るとき身分証は必要か。法律上は1万円未満なら本人確認は要らず、売った記録が残るのは店の帳簿・本人名義の口座・税務署(地金・金貨で200万円超のときだけ)の3か所です。" +
+      "マイナンバーを店に告げる決まりがあるのも、地金・金貨で200万円を超えるときだけです。" +
       "身分証を求められるのはなぜか。古物営業法第15条の条文と、国家公安委員会規則の金額(1万円)、" +
       "その例外から外される古物の一覧を e-Gov の原文で確認しました。貴金属はその一覧に入っていません。" +
       "宅配買取のeKYC、18歳未満が売れない理由、口座が本人名義に限られることも各社の規約から整理しています。" +
@@ -126,6 +127,10 @@ export default function IdentityCheckPage() {
             売ったことの記録が残るのは<strong>店の帳簿・振込先の口座・税務署</strong>
             の3か所で、税務署に調書が届くのは地金・金貨を200万円を超えて売ったときだけです。指輪やネックレスなどの宝飾品は対象外で、引用した条文に家族へ知らせる仕組みは出てきません。
           </li>
+          <li>
+            <strong>マイナンバー</strong>
+            を店に告げる決まりがあるのも、地金・金貨の対価が200万円を超えるときだけです。宝飾品なら、所得税法の番号の告知は対象外です。
+          </li>
         </ul>
         <p className="mt-3 flex flex-col gap-1 text-sm">
           <a href="#exception" className="font-medium text-accent-strong hover:underline">
@@ -133,6 +138,9 @@ export default function IdentityCheckPage() {
           </a>
           <a href="#records" className="font-medium text-accent-strong hover:underline">
             売った記録が残るところを見る ↓
+          </a>
+          <a href="#my-number" className="font-medium text-accent-strong hover:underline">
+            マイナンバーがなくても売れるかを見る ↓
           </a>
         </p>
       </section>
@@ -280,12 +288,65 @@ export default function IdentityCheckPage() {
         </p>
       </section>
 
+      {/* ---- 7. マイナンバー(「マイナンバーがなくても金を売る」で来た人向け) ---- */}
+      <section id="my-number" className="mb-10 scroll-mt-20">
+        <h2 className="font-serif-jp mb-3 text-lg font-semibold">マイナンバーがなくても金を売れるか</h2>
+        <p className="mb-3 text-base leading-relaxed">
+          上の200万円の線が、マイナンバー（個人番号）が要るかどうかの線にもなります。
+        </p>
+        <div className="mb-4 overflow-x-auto">
+          <table className="w-full border-collapse text-sm">
+            <thead>
+              <tr className="border-b border-border text-left">
+                <th className="py-2 pr-3 font-medium">売るもの</th>
+                <th className="py-2 font-medium">所得税法による番号の告知</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr className="border-b border-border">
+                <td className="py-2 pr-3">指輪・ネックレスなどの宝飾品</td>
+                <td className="py-2">対象外</td>
+              </tr>
+              <tr className="border-b border-border">
+                <td className="py-2 pr-3">金・白金の地金、金貨・白金貨（対価が200万円以下）</td>
+                <td className="py-2">要らない</td>
+              </tr>
+              <tr className="border-b border-border">
+                <td className="py-2 pr-3">金・白金の地金、金貨・白金貨（対価が200万円を超える）</td>
+                <td className="py-2">
+                  <strong>要る</strong>（支払いを受けるときまでに店へ）
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p className="mb-3 text-base leading-relaxed">
+          同じ
+          <a
+            href={TAX_QUOTES.noticeActWho.sourceUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="underline underline-offset-2 hover:text-accent"
+          >
+            所得税法第224条の6
+          </a>
+          は、告げる内容に氏名・住所と並べて個人番号を挙げ、住民票の写しなどの書類を見せるか、電子証明書を送ることも求めています。番号を持っていない人は、氏名と住所を告げます。
+        </p>
+        <p className="mb-3 text-base leading-relaxed">
+          条文が求めているのは番号で、<strong>マイナンバーカードを持っていることではありません。</strong>
+          カードを作っていない人は、どの書類なら受け付けるかを店に確かめてから持ち込んでください。使える書類の細かな決まりは政令にあり、当サイトはそこまで確かめていません。
+        </p>
+        <p className="text-base leading-relaxed">
+          番号が要らない場合でも、古物営業法の本人確認は別に残ります。身分証を何も見せずに売れるという意味ではありません。
+        </p>
+      </section>
+
       <section className="mb-10 rounded-xl border border-border bg-surface p-4">
         <h2 className="font-serif-jp mb-2 text-base font-semibold">この記事について</h2>
         <p className="text-xs leading-relaxed text-muted">
           法令の引用は e-Gov 法令検索の原文から、各社の記載は公式サイトから、いずれも
           {IDENTITY_CHECKED_AT}
-          に読んで転記したものです（所得税法と施行令の引用は{TAX_CHECKED_AT}）。要約ではなく、書かれている文をそのまま引いています。引用した文が出典から消えていないかは、当サイトの日次の点検で毎日取り直して照合しています。
+          に読んで転記したものです（所得税法と施行令の引用は{TAX_CHECKED_AT}）。「」の中は要約ではなく、書かれている文をそのまま引いています。マイナンバーの節の説明は、2026年12月24日に e-Gov で読んだ所得税法第224条の6を当サイトが言い換えたものです。引用した文が出典から消えていないかは、当サイトの日次の点検で毎日取り直して照合しています。
         </p>
         <p className="mt-2 text-xs leading-relaxed text-muted">
           法令は改正されることがあり、各社の規約も予告なく変わります。当サイトは法律の専門家ではないため、個別の事情については店や専門家にご確認ください。ここに書いたのは「条文に何と書いてあるか」であって、特定の取引が適法かどうかの判断ではありません。
