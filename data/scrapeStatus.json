@@ -1,5 +1,5 @@
 {
-  "ranAt": "2026-12-26T13:17:11.650Z",
+  "ranAt": "2026-12-26T15:58:05.359Z",
   "ok": 21,
   "ng": 1,
   "sources": [
@@ -14,7 +14,7 @@
       "id": "komehyo",
       "ok": true,
       "priceCount": 13,
-      "updatedAt": "2026-12-26",
+      "updatedAt": "2026-12-27",
       "warning": null
     },
     {
@@ -47,7 +47,7 @@
       "id": "kaitori-elite",
       "ok": true,
       "priceCount": 8,
-      "updatedAt": "2026-12-26",
+      "updatedAt": "2026-12-27",
       "warning": null
     },
     {
@@ -61,14 +61,14 @@
       "id": "best-life",
       "ok": true,
       "priceCount": 12,
-      "updatedAt": "2026-12-26",
+      "updatedAt": "2026-12-27",
       "warning": null
     },
     {
       "id": "brand-revalue",
       "ok": true,
       "priceCount": 8,
-      "updatedAt": "2026-12-26",
+      "updatedAt": "2026-12-27",
       "warning": null
     },
     {
