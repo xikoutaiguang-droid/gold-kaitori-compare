@@ -31,6 +31,8 @@ export default function FuturesOutlook({
 
         <div className="mt-4 rounded-xl bg-accent-soft/60 p-3">
           <p className="text-sm text-muted">
+            {latest.nearestTargetDate.slice(0, 4) !== latest.date.slice(0, 4) &&
+              `${latest.nearestTargetDate.slice(0, 4)}年`}
             {formatDate(latest.nearestTargetDate)}限月の先物が織り込む予想価格
           </p>
           <div className="mt-1 flex items-baseline gap-2">

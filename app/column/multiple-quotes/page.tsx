@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { formatRecordDay } from "@/lib/recordDay";
 import Link from "next/link";
 import JsonLd from "@/components/JsonLd";
 import { articleJsonLd, columnBreadcrumb } from "@/lib/structuredData";
@@ -67,10 +68,6 @@ export const metadata: Metadata = {
 };
 
 const yen = (n: number) => Math.round(n).toLocaleString("ja-JP");
-const jaDate = (iso: string) => {
-  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso);
-  return m ? `${Number(m[2])}月${Number(m[3])}日` : iso;
-};
 
 export default function MultipleQuotesColumnPage() {
   const k18 = measureSpread("k18");
@@ -221,7 +218,7 @@ export default function MultipleQuotesColumnPage() {
             何社に見積もりを取れば、いちばん高い店に近づくか
           </h2>
           <p className="mb-3 text-base leading-relaxed">
-            では、何社に聞けば足りるのか。{jaDate(qc.from)}から{jaDate(qc.to)}
+            では、何社に聞けば足りるのか。{formatRecordDay(qc.from)}から{formatRecordDay(qc.to)}
             までの毎日の公表価格で計算しました。その日に価格を出していた全社（
             {PURITY_LABELS.k18}で{qcK18.minCompanies}〜{qcK18.maxCompanies}
             社）の中から、店を決めずに偶然選んだ何社かに聞いたとして、そのうちの最高値が、その日いちばん高い店より平均でいくら低くなるかです。
@@ -299,7 +296,7 @@ export default function MultipleQuotesColumnPage() {
           <p className="mb-3 text-base leading-relaxed">
             相見積もりが効くのは、店によって値が違うからです。ところが毎日の記録を並べると、
             {PURITY_LABELS.k18}の公表価格が1円単位までほぼ毎日同じ店の組がありました（
-            {jaDate(same.from)}から{jaDate(same.to)}まで。同じ日付で両社の値がそろった日だけを比べています）。
+            {formatRecordDay(same.from)}から{formatRecordDay(same.to)}まで。同じ日付で両社の値がそろった日だけを比べています）。
           </p>
           <div className="mb-3 overflow-hidden rounded-xl border border-border">
             <table className="w-full table-fixed text-xs sm:text-sm">
@@ -347,8 +344,8 @@ export default function MultipleQuotesColumnPage() {
             「ここがいちばん高い」は、覚えておけません
           </h2>
           <p className="mb-3 text-base leading-relaxed">
-            一度調べて終わりにできるなら、相見積もりは要りません。{jaDate(t.from)}から
-            {jaDate(t.to)}までの{t.days}日間で、{PURITY_LABELS.k18}
+            一度調べて終わりにできるなら、相見積もりは要りません。{formatRecordDay(t.from)}から
+            {formatRecordDay(t.to)}までの{t.days}日間で、{PURITY_LABELS.k18}
             の順位を数えました。期間を通して毎日そろっている{t.panelSize}
             社だけで比べています（途中から記録が始まった社を混ぜると、順位が上がったのか記録が増えただけなのか分からなくなるためです）。1位になったのは
             {t.leaders.length}社でした。

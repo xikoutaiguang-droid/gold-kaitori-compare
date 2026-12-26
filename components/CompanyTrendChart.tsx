@@ -26,9 +26,12 @@ const PAD_BOTTOM = 30;
 
 const yen = (n: number) => Math.round(n).toLocaleString("ja-JP");
 
-function shortDate(iso: string) {
-  const m = /^\d{4}-(\d{2})-(\d{2})$/.exec(iso);
-  return m ? `${Number(m[1])}/${Number(m[2])}` : iso;
+/** 「9/25」。グラフの最後の記録と違う年の日付には年を付ける(記録が年をまたぐと、何年か分からなくなるため) */
+function shortDate(iso: string, latestIso: string) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso);
+  if (!m) return iso;
+  const year = m[1] === latestIso.slice(0, 4) ? "" : `${m[1]}/`;
+  return `${year}${Number(m[2])}/${Number(m[3])}`;
 }
 
 export default function CompanyTrendChart({
@@ -71,7 +74,7 @@ export default function CompanyTrendChart({
         viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
         className="w-full"
         role="img"
-        aria-label={`${companyName}の${purityLabel}買取価格の推移。${shortDate(first.date)}の1gあたり${yen(first.price)}円から、${shortDate(last.date)}の${yen(last.price)}円まで、${recorded}日分の記録。`}
+        aria-label={`${companyName}の${purityLabel}買取価格の推移。${shortDate(first.date, last.date)}の1gあたり${yen(first.price)}円から、${shortDate(last.date, last.date)}の${yen(last.price)}円まで、${recorded}日分の記録。`}
       >
         {/* 最高と最安の目安線。グラフの上下が何円なのかが読めないと、動きの大きさが分からない */}
         {[
@@ -113,7 +116,7 @@ export default function CompanyTrendChart({
         ))}
 
         <text x={PAD_X} y={HEIGHT - 8} fontSize="11" fill="var(--color-muted)">
-          {shortDate(first.date)}
+          {shortDate(first.date, last.date)}
         </text>
         <text
           x={WIDTH - PAD_X}
@@ -122,12 +125,12 @@ export default function CompanyTrendChart({
           fill="var(--color-muted)"
           textAnchor="end"
         >
-          {shortDate(last.date)}
+          {shortDate(last.date, last.date)}
         </text>
       </svg>
 
       <p className="mt-2 text-sm leading-relaxed">
-        {shortDate(first.date)}の{yen(first.price)}円/gから{yen(last.price)}円/gまで、
+        {shortDate(first.date, last.date)}の{yen(first.price)}円/gから{yen(last.price)}円/gまで、
         <span
           className={`font-semibold tabular-nums ${
             up ? "text-emerald-700 dark:text-emerald-400" : "text-foreground/80"
@@ -135,8 +138,8 @@ export default function CompanyTrendChart({
         >
           {flat ? "変わらず" : `${up ? "+" : ""}${yen(diff)}円/g`}
         </span>
-        。この間の最高は{yen(high.price)}円（{shortDate(high.date)}）、最安は{yen(low.price)}円（
-        {shortDate(low.date)}）でした。
+        。この間の最高は{yen(high.price)}円（{shortDate(high.date, last.date)}）、最安は{yen(low.price)}円（
+        {shortDate(low.date, last.date)}）でした。
       </p>
       <p className="mt-1 text-xs leading-relaxed text-muted">
         {companyName}が公表した{purityLabel}

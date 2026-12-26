@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { formatRecordDay } from "@/lib/recordDay";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getCompanies, formatFetchedAt, formatPriceDay } from "@/lib/companies";
@@ -46,12 +47,6 @@ function headlinePurityOf(company: Company): Purity | undefined {
   return HEADLINE_ORDER.find((p) => company.priceData.prices[p] !== undefined);
 }
 
-/** 本文に混ぜる日付。ISO表記のままだと文章の中で浮く */
-function jaDate(iso: string): string {
-  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso);
-  return m ? `${Number(m[2])}月${Number(m[3])}日` : iso;
-}
-
 export function generateStaticParams() {
   return getCompanies().map((c) => ({ id: c.id }));
 }
@@ -77,7 +72,7 @@ export async function generateMetadata({
 
   // 価格を公開していない社のページには価格表が無い。それなのに説明文で
   // 「比較できます」と書くと、検索結果の文言と中身が食い違うので分ける。
-  const day = company.priceData.updatedAt ? jaDate(company.priceData.updatedAt) : null;
+  const day = company.priceData.updatedAt ? formatRecordDay(company.priceData.updatedAt) : null;
   // 口コミは、件数が少ない社では出していない(lib/companies.ts の MIN_REVIEWS_TO_SHOW)。
   // 出していないものを説明文で「まとめています」と書くと、検索結果と中身が食い違う。
   const hasReview = Boolean(company.googleReview);
@@ -286,7 +281,7 @@ export default async function CompanyPage({ params }: { params: Promise<{ id: st
           <div className="mb-3 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
             <h2 className="text-sm font-semibold">今日の買取価格</h2>
             {company.priceData.updatedAt && (
-              <span className="text-xs text-muted">{jaDate(company.priceData.updatedAt)}時点</span>
+              <span className="text-xs text-muted">{formatRecordDay(company.priceData.updatedAt)}時点</span>
             )}
           </div>
           <dl className="flex flex-col gap-3">
@@ -389,8 +384,8 @@ export default async function CompanyPage({ params }: { params: Promise<{ id: st
                 </h3>
                 <p className="mb-3 text-sm leading-relaxed text-foreground/80">
                   当サイトは掲載各社の価格を毎日記録しています。{company.name}の
-                  {PURITY_LABELS[track.purity]}について記録があるのは、{jaDate(track.firstDate)}から
-                  {jaDate(track.lastDate)}までの{track.spanDays}日間のうち{track.days}日です。その
+                  {PURITY_LABELS[track.purity]}について記録があるのは、{formatRecordDay(track.firstDate)}から
+                  {formatRecordDay(track.lastDate)}までの{track.spanDays}日間のうち{track.days}日です。その
                   {track.days}日を数えると、次のようになります。
                 </p>
                 <dl className="mb-3 grid grid-cols-2 gap-3 text-sm sm:grid-cols-4">
@@ -440,7 +435,7 @@ export default async function CompanyPage({ params }: { params: Promise<{ id: st
                     実際に何日前と比べたかを書く。 */}
                 {company.name}の{PURITY_LABELS[weekChange.purity]}は、
                 {weekChange.daysCompared === 7 ? "1週間前" : `${weekChange.daysCompared}日前`}（
-                {jaDate(weekChange.since)}）の
+                {formatRecordDay(weekChange.since)}）の
                 {weekChange.past.toLocaleString("ja-JP")}円/gから
                 <span
                   className={`font-semibold tabular-nums ${
@@ -466,7 +461,7 @@ export default async function CompanyPage({ params }: { params: Promise<{ id: st
                 {company.name}の公表価格ページ
               </a>
               {company.priceData.updatedAt
-                ? `（${jaDate(company.priceData.updatedAt)}時点）`
+                ? `（${formatRecordDay(company.priceData.updatedAt)}時点）`
                 : ""}
               {formatFetchedAt(company.priceData.fetchedAt) && (
                 <>
@@ -646,7 +641,7 @@ export default async function CompanyPage({ params }: { params: Promise<{ id: st
                 </p>
               )}
               <p className="mt-2 text-xs text-muted">
-                {jaDate(fee.checkedAt)}に
+                {formatRecordDay(fee.checkedAt)}に
                 <a
                   href={fee.sourceUrl}
                   target="_blank"
@@ -716,7 +711,7 @@ export default async function CompanyPage({ params }: { params: Promise<{ id: st
               >
                 同社の公式サイト
               </a>
-              の記載（{formatPriceDay(svc.checkedAt)}に確認）。
+              の記載（{formatRecordDay(svc.checkedAt)}に確認）。
             </p>
             <FinePrint summary="ここに無い方法について">
               ここに無い方法は当サイトで確認できなかっただけで、対応していないという意味ではありません。出張の対応エリアは、公式に全国と書かれている場合のみ記載しています。
@@ -741,7 +736,7 @@ export default async function CompanyPage({ params }: { params: Promise<{ id: st
           </div>
           <p className="text-xs text-muted">
             全店舗の集計ではなく、代表的な{company.googleReview.sampleSize}店舗を
-            {jaDate(company.googleReview.sampledAt)}時点でサンプリングした参考値です。
+            {formatRecordDay(company.googleReview.sampledAt)}時点でサンプリングした参考値です。
           </p>
           <FinePrint summary="対象にした店舗">
             {company.googleReview.sampledStores.join("、")}

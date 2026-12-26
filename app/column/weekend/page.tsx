@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
+import { formatRecordDay } from "@/lib/recordDay";
 import Link from "next/link";
-import { measureWeekend } from "@/lib/weekendPrices";
+import { measureWeekend, type HolidayStat } from "@/lib/weekendPrices";
 import JsonLd from "@/components/JsonLd";
 import { articleJsonLd, columnBreadcrumb } from "@/lib/structuredData";
 import OtherColumns from "@/components/OtherColumns";
@@ -75,11 +76,32 @@ function jaDate(iso: string): string {
   const w = ["日", "月", "火", "水", "木", "金", "土"][
     new Date(Date.UTC(Number(d[1]), Number(d[2]) - 1, Number(d[3]))).getUTCDay()
   ];
-  return `${Number(d[2])}月${Number(d[3])}日(${w})`;
+  return `${formatRecordDay(iso)}(${w})`;
 }
 
 const pct = (v: number | null) => (v === null ? "—" : `${v}%`);
 const signed = (v: number) => `${v > 0 ? "+" : ""}${v.toFixed(2)}%`;
+
+/** 祝日・年末年始の1日ごとの記録 */
+function HolidayList({ items }: { items: HolidayStat[] }) {
+  return (
+    <ul className="mb-3 border-y border-border divide-y divide-border/60">
+      {items.map((h) => (
+        <li key={h.date} className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5 py-2.5 text-sm">
+          <span className="grow">
+            {jaDate(h.date)} {h.name}
+          </span>
+          <span className="shrink-0 tabular-nums">{h.publishing}社が公表</span>
+          <span className="w-full text-right text-xs tabular-nums text-muted">
+            {h.moved === null
+              ? "前日の記録が無く、比べられません"
+              : `前日と比べられた${h.comparable}社中、値を変えたのは${h.moved}社`}
+          </span>
+        </li>
+      ))}
+    </ul>
+  );
+}
 
 export default function WeekendPage() {
   const m = measureWeekend("k24");
@@ -232,12 +254,13 @@ export default function WeekendPage() {
           <h2 className="font-serif-jp mb-3 text-lg font-semibold">動かなかったぶんは、休み明けにまとめて出ます</h2>
           <p className="mb-3 text-base leading-relaxed">
             値が止まっていても、世界の金相場は動いています。金曜から休み明けの最初の平日(ふつうは月曜、月曜が祝日ならその次の平日)までに、掲載社の24金の単価がどれだけ変わったかを記録から拾いました。
+            {m.yearEnds.length > 0 && "金曜が12月31日〜1月3日に入る年は、年内最後の平日から比べています。"}
           </p>
           <ul className="mb-3 border-y border-border divide-y divide-border/60">
             {m.weekendGaps.map((g) => (
               <li key={g.from} className="flex flex-wrap items-baseline gap-x-3 py-2.5 text-sm">
                 <span className="grow">
-                  {jaDate(g.from)} → {jaDate(g.to)}
+                  {jaDate(g.from)} → {g.from.slice(0, 4) === g.to.slice(0, 4) ? jaDate(g.to).replace(/^\d{4}年/, "") : jaDate(g.to)}
                 </span>
                 <span
                   className={`shrink-0 font-semibold tabular-nums ${
@@ -267,23 +290,15 @@ export default function WeekendPage() {
             記録している期間に、平日に重なった祝日が{m.holidays.length}日ありました。その日の日付で単価を出した社は平均{m.holidayPublishing?.toFixed(1)}社で、祝日を除く平日の{m.weekdayPublishing?.toFixed(1)}社より
             {(m.holidayPublishing ?? 0) < (m.weekdayPublishing ?? 0) ? "少なくなっています" : "少なくはありませんでした"}。
           </p>
-          <ul className="mb-3 border-y border-border divide-y divide-border/60">
-            {m.holidays.map((h) => (
-              <li key={h.date} className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5 py-2.5 text-sm">
-                <span className="grow">
-                  {jaDate(h.date)} {h.name}
-                </span>
-                <span className="shrink-0 tabular-nums">{h.publishing}社が公表</span>
-                <span className="w-full text-right text-xs tabular-nums text-muted">
-                  {h.moved === null
-                    ? "前日の記録が無く、比べられません"
-                    : `前日と比べられた${h.comparable}社中、値を変えたのは${h.moved}社`}
-                </span>
-              </li>
-            ))}
-          </ul>
+          <HolidayList items={m.holidays} />
           <p className="mb-3 text-base leading-relaxed">
-            当サイトが各社の価格を記録し始めたのは{m.firstDate.slice(0, 4)}年{Number(m.firstDate.slice(5, 7))}月です。年末年始の記録は、たまり次第ここに足します。それまでは、上の祝日の動きを手がかりにしてください。年末年始に売るなら、次の3つを先に確かめると行き違いが減ります。
+            当サイトが各社の価格を記録し始めたのは{m.firstDate.slice(0, 4)}年{Number(m.firstDate.slice(5, 7))}月です。{m.yearEnds.length > 0
+              ? "下は、年末年始(12月31日〜1月3日)の記録です。曜日や祝日の割合には混ぜていません。"
+              : "年末年始の記録は、たまり次第ここに足します。それまでは、上の祝日の動きを手がかりにしてください。"}
+          </p>
+          {m.yearEnds.length > 0 && <HolidayList items={m.yearEnds} />}
+          <p className="mb-3 text-base leading-relaxed">
+            年末年始に売るなら、次の3つを先に確かめると行き違いが減ります。
           </p>
           <ul className="mb-3 flex list-disc flex-col gap-1.5 pl-5 text-base leading-relaxed">
             <li>
@@ -340,7 +355,7 @@ export default function WeekendPage() {
       <section className="mb-10 rounded-xl border border-border bg-surface p-4">
         <h2 className="font-serif-jp mb-2 text-base font-semibold">この記録について</h2>
         <p className="text-xs leading-relaxed text-muted">
-          各社が公式サイトで公表している買取参考価格を、当サイトが毎日くりかえし取得して記録したものです。期間は{jaDate(m.firstDate)}から{jaDate(m.lastDate)}までの{m.days}日ぶんで、日付はその社が価格を公表した日です。「値を変えた社の割合」は、前日と当日の両方で価格を取れた社だけで数えています。記録が飛んだ区間は前日比にならないため除いています。買取店の公式サイトは自社の当日の価格しか載せないので、曜日ごとの比較は記録している側でしか作れません。数字はページを作るたびに最新の記録から計算し直しています。
+          各社が公式サイトで公表している買取参考価格を、当サイトが毎日くりかえし取得して記録したものです。期間は{jaDate(m.firstDate)}から{jaDate(m.lastDate)}までの{m.days}日ぶんで、日付はその社が価格を公表した日です。「値を変えた社の割合」は、前日と当日の両方で価格を取れた社だけで数えています。記録が飛んだ区間は前日比にならないため除いています。{m.yearEnds.length > 0 && "12月31日〜1月3日は、曜日ごとの数にも祝日の数にも入れていません。"}買取店の公式サイトは自社の当日の価格しか載せないので、曜日ごとの比較は記録している側でしか作れません。数字はページを作るたびに最新の記録から計算し直しています。
         </p>
       </section>
 

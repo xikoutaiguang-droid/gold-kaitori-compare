@@ -61,7 +61,7 @@ const WEEKDAY_HOLIDAYS: Record<string, string> = {
   "2027-11-23": "勤労感謝の日",
 };
 
-/** 12月31日〜1月3日。平日にも祝日にも混ぜない */
+/** 12月31日〜1月3日。平日・土日・祝日のどの集計にも混ぜない */
 function isYearEnd(iso: string): boolean {
   return /-(12-31|01-0[1-3])$/.test(iso);
 }
@@ -121,6 +121,8 @@ export interface WeekendMeasurement {
   saturdayChangedPct: number | null;
   /** 平日(祝日と12/31〜1/3を除く)に、その日の日付で価格を公表した社数の平均 */
   weekdayPublishing: number | null;
+  /** 記録のある 12/31〜1/3(日付の昇順)。曜日・祝日の集計には入れず、ここだけで出す */
+  yearEnds: HolidayStat[];
   /** 記録期間に入っている、平日に重なった祝日(日付の昇順) */
   holidays: HolidayStat[];
   /** 祝日に公表した社数の平均 */
@@ -148,20 +150,22 @@ export function measureWeekend(purity: Purity = "k24"): WeekendMeasurement | nul
   const plainPublishing: number[] = [];
   const plainChanged: number[] = [];
   const holidays: HolidayStat[] = [];
+  const yearEnds: HolidayStat[] = [];
 
   for (let i = 0; i < dates.length; i++) {
     const date = dates[i];
     const day = dayOf(date);
     const today = byDate.get(date) ?? {};
-    (publishing[day] = publishing[day] ?? []).push(Object.keys(today).length);
+    const yearEnd = isYearEnd(date);
+    if (!yearEnd) (publishing[day] = publishing[day] ?? []).push(Object.keys(today).length);
 
-    const holidayName = WEEKDAY_HOLIDAYS[date];
-    const isPlainWeekday = !holidayName && !isYearEnd(date) && day !== "土" && day !== "日";
+    const holidayName = yearEnd ? "年末年始" : WEEKDAY_HOLIDAYS[date];
+    const isPlainWeekday = !holidayName && day !== "土" && day !== "日";
     if (isPlainWeekday) plainPublishing.push(Object.keys(today).length);
     const holiday: HolidayStat | null = holidayName
       ? { date, name: holidayName, publishing: Object.keys(today).length, moved: null, comparable: 0 }
       : null;
-    if (holiday) holidays.push(holiday);
+    if (holiday) (yearEnd ? yearEnds : holidays).push(holiday);
 
     if (i === 0) continue;
     const prevDate = dates[i - 1];
@@ -180,7 +184,7 @@ export function measureWeekend(purity: Purity = "k24"): WeekendMeasurement | nul
     }
     if (comparable > 0) {
       const share = (moved / comparable) * 100;
-      (changed[day] = changed[day] ?? []).push(share);
+      if (!yearEnd) (changed[day] = changed[day] ?? []).push(share);
       if (isPlainWeekday) plainChanged.push(share);
       if (holiday) {
         holiday.moved = moved;
@@ -203,11 +207,15 @@ export function measureWeekend(purity: Purity = "k24"): WeekendMeasurement | nul
 
   // 金曜 → 休み明けの最初の平日。市場が閉まっている間に動いたぶんが、週明けにまとめて出る。
   const weekendGaps: WeekendMeasurement["weekendGaps"] = [];
-  for (const from of dates) {
-    if (dayOf(from) !== "金") continue;
+  const isWeekend = (iso: string) => dayOf(iso) === "土" || dayOf(iso) === "日";
+  for (const friday of dates) {
+    if (dayOf(friday) !== "金") continue;
+    // 金曜が12/31〜1/3に入る年は、その金曜の値も止まっているので、年内最後の平日から比べる
+    let from = friday;
+    if (isYearEnd(from)) while (isYearEnd(from) || isWeekend(from)) from = addDays(from, -1);
     // 月曜が祝日の週や年末年始は、月曜の値も止まったままなので、休み明けの最初の平日まで進める
-    let to = addDays(from, 3);
-    while (WEEKDAY_HOLIDAYS[to] || isYearEnd(to) || dayOf(to) === "土" || dayOf(to) === "日") to = addDays(to, 1);
+    let to = addDays(friday, 3);
+    while (WEEKDAY_HOLIDAYS[to] || isYearEnd(to) || isWeekend(to)) to = addDays(to, 1);
     if (!byDate.has(to)) continue;
     const a = byDate.get(from) ?? {};
     const b = byDate.get(to) ?? {};
@@ -241,6 +249,7 @@ export function measureWeekend(purity: Purity = "k24"): WeekendMeasurement | nul
     weekdayChangedPct: round(mean(plainChanged)),
     weekdayPublishing: round1(mean(plainPublishing)),
     holidays,
+    yearEnds,
     holidayPublishing: round1(mean(holidays.map((h) => h.publishing))),
     holidayChangedPct: round(mean(holidayShares)),
     saturdayChangedPct: round(mean(changed["土"] ?? [])),

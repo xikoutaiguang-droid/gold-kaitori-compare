@@ -32,6 +32,22 @@ export function toIsoDate(year, month, day) {
   return `${y}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
 }
 
+/**
+ * 年の書かれていない「12月31日」を YYYY-MM-DD にする。
+ *
+ * 実行した年をそのまま付けると、年明けに店が前年の「12月31日」を出したままのとき、
+ * ほぼ1年先の日付になる。先の日付は「新しい価格」として扱われ続けるので、
+ * 前の年・今年・次の年のうち、今日(日本時間)にいちばん近い日付を選ぶ。
+ */
+export function monthDayToIso(month, day, today = todayJst()) {
+  const year = Number(today.slice(0, 4));
+  const base = Date.parse(`${today}T00:00:00Z`);
+  const distance = (iso) => Math.abs(Date.parse(`${iso}T00:00:00Z`) - base);
+  const candidates = [year, year - 1, year + 1].map((y) => toIsoDate(y, month, day));
+  if (candidates.some((c) => c === null)) return null;
+  return candidates.reduce((best, c) => (distance(c) < distance(best) ? c : best));
+}
+
 /** 文字列から最初の年月日を取り出す。区切りは 年月日 / . - に対応 */
 export function parseJaDate(text) {
   const m = /(\d{4})\s*[年./-]\s*(\d{1,2})\s*[月./-]\s*(\d{1,2})/.exec(text ?? "");

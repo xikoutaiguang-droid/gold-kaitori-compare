@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { formatRecordDay } from "@/lib/recordDay";
 import Link from "next/link";
 import { measureTimingVsShop } from "@/lib/timingVsShop";
 import { PURITY_LABELS } from "@/lib/types";
@@ -34,12 +35,6 @@ export function generateMetadata(): Metadata {
 }
 
 const yen = (n: number) => n.toLocaleString("ja-JP");
-
-function jaDate(iso: string): string {
-  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso);
-  if (!m) return iso;
-  return `${Number(m[2])}月${Number(m[3])}日`;
-}
 
 /** 記事の数字を、実際に持ち込む重さに置き換える */
 const WEIGHTS = [
@@ -94,7 +89,7 @@ export default function TimingVsShopPage() {
       <section className="mb-10 rounded-xl border border-border bg-surface p-4">
         <h2 className="font-serif-jp mb-2 text-base font-semibold">先に、測り方について</h2>
         <p className="text-sm leading-relaxed text-foreground/80">
-          {jaDate(m.from)}から{jaDate(m.to)}までのうち、{m.panelNames.join("・")}の{m.panelSize}社すべての
+          {formatRecordDay(m.from)}から{formatRecordDay(m.to)}までのうち、{m.panelNames.join("・")}の{m.panelSize}社すべての
           {PURITY_LABELS[m.purity]}の価格がそろった{m.days}日ぶんを使いました。
         </p>
         <p className="mt-2 text-sm leading-relaxed text-foreground/80">
@@ -118,8 +113,8 @@ export default function TimingVsShopPage() {
       <section className="mb-10">
         <h2 className="font-serif-jp mb-3 text-lg font-semibold">日をずらすと、いくら違ったか</h2>
         <p className="mb-4 text-sm leading-relaxed text-foreground/80">
-          同じ{m.panelSize}社の中央値を日ごとに追うと、いちばん高かったのが{jaDate(m.medianHighDate)}の
-          {yen(m.medianHigh)}円/g、いちばん安かったのが{jaDate(m.medianLowDate)}の{yen(m.medianLow)}円/gでした。
+          同じ{m.panelSize}社の中央値を日ごとに追うと、いちばん高かったのが{formatRecordDay(m.medianHighDate)}の
+          {yen(m.medianHigh)}円/g、いちばん安かったのが{formatRecordDay(m.medianLowDate)}の{yen(m.medianLow)}円/gでした。
           {m.days}日かけて動いた幅は{yen(m.medianRange)}円/gです。これは、いちばん安い日に売ってしまった場合と、いちばん高い日に売れた場合の差にあたります。売る前にその日が底だったか天井だったかは分かりませんから、実際にこの幅いっぱいを取ることはできません。
         </p>
         <div className="rounded-xl border border-border bg-surface p-4">
@@ -199,8 +194,8 @@ export default function TimingVsShopPage() {
             <>
               この{m.days}日で1位に立ったのは{m.leaders.length}社、顔ぶれが入れ替わったのは{m.leaderChanges}回でした。内訳は{m.leaders.map((l) => `${l.name}が${l.days}日`).join("、")}です。
               {latestLeader === topLeader.name
-                ? `直近の${jaDate(m.to)}時点では、通算最多の${topLeader.name}が1位です。`
-                : `直近の${jaDate(m.to)}時点で1位なのは${latestLeader}で、通算最多の${topLeader.name}ではありません。`}
+                ? `直近の${formatRecordDay(m.to)}時点では、通算最多の${topLeader.name}が1位です。`
+                : `直近の${formatRecordDay(m.to)}時点で1位なのは${latestLeader}で、通算最多の${topLeader.name}ではありません。`}
             </>
           )}
         </p>

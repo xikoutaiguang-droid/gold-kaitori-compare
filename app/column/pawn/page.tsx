@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { formatRecordDay } from "@/lib/recordDay";
 import Link from "next/link";
 import JsonLd from "@/components/JsonLd";
 import OtherColumns from "@/components/OtherColumns";
@@ -55,11 +56,6 @@ export function generateMetadata(): Metadata {
       "実際の質屋の記載も合わせて引いています。",
     alternates: { canonical: PATH },
   };
-}
-
-function md(iso: string): string {
-  const [, m, d] = iso.split("-").map(Number);
-  return `${m}月${d}日`;
 }
 
 function yen(n: number): string {
@@ -296,7 +292,7 @@ export default function PawnPage() {
               .filter((r, i, a) => a.findIndex((x) => x.id === r.id) === i)
               .map((r) => r.name)
               .join("と")}
-            です。この公表価格を、同じ日に価格を出した他社と比べました（{md(pawn.from)}〜{md(pawn.to)}、15社以上が価格を出した日だけ）。
+            です。この公表価格を、同じ日に価格を出した他社と比べました（{formatRecordDay(pawn.from)}〜{formatRecordDay(pawn.to)}、15社以上が価格を出した日だけ）。
           </p>
           <div className="mb-3 overflow-x-auto rounded-xl border border-border">
             <table className="w-full text-xs sm:text-sm">

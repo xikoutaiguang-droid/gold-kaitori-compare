@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { formatRecordDay } from "@/lib/recordDay";
 import Link from "next/link";
 import JsonLd from "@/components/JsonLd";
 import OtherColumns from "@/components/OtherColumns";
@@ -25,10 +26,6 @@ const WINDOW_DAYS = 30;
 
 const yen = (n: number) => `${n > 0 ? "+" : n < 0 ? "−" : ""}${Math.abs(Math.round(n)).toLocaleString("ja-JP")}`;
 const plain = (n: number) => Math.round(n).toLocaleString("ja-JP");
-const jaDate = (iso: string) => {
-  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso);
-  return m ? `${Number(m[2])}月${Number(m[3])}日` : iso;
-};
 
 export const metadata: Metadata = {
   title: "金相場はなぜ動くのか ― 円建ての値動きを為替とそれ以外に分ける",
@@ -77,7 +74,7 @@ export default function PriceFactorsColumnPage() {
             実際に分けると、こうなっています
           </h2>
           <p className="mb-3 text-base leading-relaxed">
-            {jaDate(span.from)}から{jaDate(span.to)}までの{span.days}
+            {formatRecordDay(span.from)}から{formatRecordDay(span.to)}までの{span.days}
             日ぶんを足し合わせたものです。円建ての動きのうち、ドル円の動きで説明できる分と、そうでない分に分けました。
           </p>
           <div className="mb-3 overflow-hidden rounded-xl border border-border">
@@ -113,7 +110,7 @@ export default function PriceFactorsColumnPage() {
         <section className="mb-10">
           <h2 className="font-serif-jp mb-3 text-lg font-semibold">1日ぶんで見ると、分かりやすくなります</h2>
           <p className="mb-3 text-base leading-relaxed">
-            いちばん新しい記録は{jaDate(latest.date)}です。前の記録日（{jaDate(latest.previousDate)}
+            いちばん新しい記録は{formatRecordDay(latest.date)}です。前の記録日（{formatRecordDay(latest.previousDate)}
             ）と比べます。
           </p>
           <div className="mb-3 overflow-hidden rounded-xl border border-border">
@@ -197,7 +194,7 @@ export default function PriceFactorsColumnPage() {
           </h2>
           <p className="mb-3 text-base leading-relaxed">
             ここまでは相場の話です。実際に受け取る金額は、そこからさらに各社の取り分を引いたものになります。
-            {jaDate(bench.referenceDate)}の{PURITY_LABELS.k24}で、
+            {formatRecordDay(bench.referenceDate)}の{PURITY_LABELS.k24}で、
             <a
               href={bench.referenceUrl}
               target="_blank"
