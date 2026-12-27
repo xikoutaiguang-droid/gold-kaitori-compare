@@ -10,13 +10,14 @@ import JsonLd from "@/components/JsonLd";
 import { priceDatasetJsonLd } from "@/lib/structuredData";
 import { measureTrendSummary, TREND_PURITIES } from "@/lib/trendSummary";
 import { measureMonthlyTrend } from "@/lib/monthlyTrend";
+import { DROP_THRESHOLD, measureAfterDrop } from "@/lib/afterDrop";
 import { formatPriceDay } from "@/lib/companies";
 import { PURITY_LABELS } from "@/lib/types";
 
 export const metadata: Metadata = {
   title: "金は今が売り時？買取相場の推移で確認する",
   description:
-    `金・貴金属の買取相場の推移を、当サイトが${getPriceHistory().recordingStartedAt.slice(0, 4)}年${Number(getPriceHistory().recordingStartedAt.slice(5, 7))}月から毎日記録している各社の公表買取価格の平均で示します。K24・K18・プラチナの最高値と最安値の日付、月ごとの平均と為替の影響、1週間ごとの値、売るタイミングを考えるための材料をまとめています。投資助言ではありません。`,
+    `金・貴金属の買取相場の推移を、当サイトが${getPriceHistory().recordingStartedAt.slice(0, 4)}年${Number(getPriceHistory().recordingStartedAt.slice(5, 7))}月から毎日記録している各社の公表買取価格の平均で示します。K24・K18・プラチナの最高値と最安値の日付、月ごとの平均と為替の影響、大きく下がった日のあと価格が戻ったか、売るタイミングを考えるための材料をまとめています。投資助言ではありません。`,
   alternates: { canonical: "/trend" },
 };
 
@@ -73,6 +74,8 @@ export default function TrendPage() {
   const timing = measureTimingVsShop("k24");
   const summary = measureTrendSummary();
   const monthly = measureMonthlyTrend(TREND_PURITIES);
+  const afterDrop = measureAfterDrop("k24");
+  const afterDropK18 = measureAfterDrop("k18");
   // 記録が年をまたぐと「9月4日」だけでは何年か分からない。最新の記録と違う年にだけ付ける
   const latestYear = history.entries.at(-1)?.date.slice(0, 4);
   const day = (d: string) =>
@@ -254,6 +257,59 @@ export default function TrendPage() {
               K18
             </Link>
             のページで比べられます。
+          </p>
+        </section>
+      )}
+
+      {/* 相場が下がった日に「戻るまで待つべきか」を調べに来た人への、記録での答え。
+          大きく下がった日を全部並べ、良かった例だけを選ばない。 */}
+      {afterDrop && (
+        <section id="after-drop" className="mt-12 scroll-mt-20 border-t border-border pt-8">
+          <h2 className="font-serif-jp mb-3 text-lg font-semibold">大きく下がったあと、価格は戻ったか</h2>
+          <p className="mb-4 text-sm leading-relaxed text-foreground/80">
+            {day(history.recordingStartedAt)}からの記録で、K24の各社平均が前日より{(DROP_THRESHOLD * 100).toFixed(1)}%以上下がった日は{afterDrop.drops.length}回ありました。14日後の値まで分かっている{afterDrop.resolved}回のうち、
+            <strong>
+              下がった日より高くなっていたのは{afterDrop.higher}回、下がる前の値まで戻っていたのは{afterDrop.recovered}回
+            </strong>
+            です。
+            {afterDropK18 &&
+              `K18を同じ数え方で見ると、${afterDropK18.resolved}回のうち、高くなっていたのが${afterDropK18.higher}回、下がる前まで戻っていたのが${afterDropK18.recovered}回でした。`}
+          </p>
+          <table className="w-full text-sm">
+            <thead>
+              <tr className="border-b border-border text-xs text-muted">
+                <th className="py-2 text-left font-medium">下がった日</th>
+                <th className="py-2 text-right font-medium">K24の平均</th>
+                <th className="py-2 text-right font-medium">7日後</th>
+                <th className="py-2 text-right font-medium">14日後</th>
+              </tr>
+            </thead>
+            <tbody>
+              {afterDrop.drops.slice(0, 12).map((d) => (
+                <tr key={d.date} className="border-b border-border/60">
+                  <td className="py-2">{day(d.date)}</td>
+                  <td className="py-2 text-right tabular-nums">
+                    {d.price.toLocaleString("ja-JP")}円
+                    <span className="block text-xs text-muted">
+                      前日比 −{Math.abs(d.changePct * 100).toFixed(1)}%
+                    </span>
+                  </td>
+                  {[d.after7, d.after14].map((v, i) => (
+                    <td key={i} className="py-2 text-right tabular-nums">
+                      {v === null ? "—" : `${sign(v - d.price)}${yen(v - d.price)}円`}
+                      {i === 1 && v !== null && v >= d.before && (
+                        <span className="block text-xs text-muted">下がる前まで戻った</span>
+                      )}
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <p className="mt-3 text-xs leading-relaxed text-muted">
+            7日後・14日後は、下がった日の値との1gあたりの差です。「—」はまだその日が来ていないか、記録が無いものです。
+            {afterDrop.drops.length > 12 && "表は新しい順に12回分です。"}
+            回数が少なく、近い日どうしは待つ期間が重なっています。この期間の相場の向きにも左右されるので、次に下がったときに戻るかどうかを示すものではありません。
           </p>
         </section>
       )}
