@@ -8,6 +8,7 @@ import { articleJsonLd, columnBreadcrumb } from "@/lib/structuredData";
 import {
   DENTAL_CHECKED_AT,
   KINPARA_COMPOSITION,
+  MATERIAL_APPLIED_FROM,
   MATERIAL_PRICE,
   MATERIAL_QUOTES,
   SURVEYED_SHOPS,
@@ -80,7 +81,6 @@ export default function DentalGoldPage() {
   const meta = generateMetadata();
   const m = measureDental();
   const history = measureDentalHistory();
-  const k14 = measureSpread("k14");
 
   return (
     <div className="mx-auto max-w-2xl px-4 py-6 sm:py-10">
@@ -162,6 +162,9 @@ export default function DentalGoldPage() {
           保険が利く治療で使う材料は、国が品名と価格を決めています。その一覧に、歯科で使う金属が並んでいます。よく「金歯」と呼ばれてきたものは、これです。
         </p>
         <Quote entry={MATERIAL_QUOTES.kinpara} highlight />
+        <p className="mb-3 text-sm leading-relaxed text-muted">
+          ここから下で引く告示の金額は、{MATERIAL_APPLIED_FROM}から適用された分です。3か月ごとに見直されるので、今の金額とは違います。ここでは品名と中身を見てください。
+        </p>
         <p className="mb-3 text-base leading-relaxed">
           品名がそのまま答えになっています。
           <strong>
@@ -185,30 +188,21 @@ export default function DentalGoldPage() {
           この一覧の金額は、買取価格ではありません
         </h2>
         <p className="mb-3 text-base leading-relaxed">
-          検索すると「金パラは1gあたり{yen(MATERIAL_PRICE.kinpara)}
-          円」という数字が出てきます。上に引いた告示の金額です。ただ、これが何の金額なのかは、同じ告示の冒頭に書かれています。
+          金パラを検索すると、「1gあたり{yen(MATERIAL_PRICE.kinpara)}
+          円」のような金額が出てくることがあります。上に引いた告示の金額です。ただ、これが何の金額なのかは、同じ告示の冒頭に書かれています。
         </p>
         <Quote entry={MATERIAL_QUOTES.basis} />
         <p className="mb-3 text-base leading-relaxed">
           <strong>診療報酬として算定される価格</strong>
-          です。歯科医院が治療に材料を使ったときに、いくらで計算するかという額で、誰かが買い取る値段ではありません。消費税も含まれています。
+          です。歯科医院が治療に材料を使ったときに、いくらで計算するかという額で、誰かが買い取る値段ではありません。消費税も含まれています。売る金額の目安には使えません。
         </p>
-        {k14 && (
-          <p className="mb-3 text-base leading-relaxed">
-            向きを見れば分かります。同じ表の14カラット金合金は1gあたり{yen(MATERIAL_PRICE.gold14)}
-            円ですが、当サイトが集めている{PURITY_LABELS.k14}の買取単価は、掲載{k14.count}
-            社の中央値で1gあたり{yen(k14.median)}円です。
-            <strong>材料価格のほうが{yen(MATERIAL_PRICE.gold14 - k14.median)}円高い</strong>
-            。買うときの値段と売るときの値段が同じにならないのと同じで、別の種類の数字だということです。
-          </p>
-        )}
         <p className="mb-3 text-base leading-relaxed">
           この告示は、改正が繰り返されています。改正文の一覧を見ると、3月・6月・9月・12月の1日付のものが並んでいます。当サイトが読んだ時点で最後に載っていたのは、次の1件でした。
         </p>
         <Quote entry={MATERIAL_QUOTES.amendment} />
         <p className="text-base leading-relaxed">
-          つまり、この{yen(MATERIAL_PRICE.kinpara)}
-          円という額も固定ではありません。よその記事で見かけた数字が、すでに古いこともあります。
+          つまり、上の{yen(MATERIAL_PRICE.kinpara)}
+          円は{MATERIAL_APPLIED_FROM}からの額で、固定ではありません。2026年12月に告示のページと機械で照合したところ、この金額の行はもう見つかりませんでした。改正後の金額は当サイトではまだ確かめられていないので、ここには書いていません。今の額は、出典の告示で確かめてください。
         </p>
       </section>
 
@@ -228,8 +222,7 @@ export default function DentalGoldPage() {
             <Quote entry={SHOP_QUOTES.refasta} highlight />
             <p className="mb-3 text-base leading-relaxed">
               この行に出ている金額が、{jpDate(m.buyUpdatedAt)}時点で1gあたり
-              <strong>{yen(m.buyPerGram)}円</strong>です。保険の材料価格
-              {yen(MATERIAL_PRICE.kinpara)}円に対して{pct(m.ratioToMaterial)}にあたります。
+              <strong>{yen(m.buyPerGram)}円</strong>です。
             </p>
             <p className="mb-3 text-base leading-relaxed">
               もう1社は、価格表に項目はあるものの、金額の欄が「ASK」でした。問い合わせないと分からないという意味です。
@@ -408,7 +401,7 @@ export default function DentalGoldPage() {
           </li>
           <li>
             <strong>金パラと銀合金は、別の値段です。</strong>
-            上に引いた価格表の行にも「銀歯要問合せ」と添えられています。見た目で自分で決めずに、聞いたほうが確かです。保険の材料価格でも、銀合金第1種は1gあたり
+            上に引いた価格表の行にも「銀歯要問合せ」と添えられています。見た目で自分で決めずに、聞いたほうが確かです。保険の材料価格でも、{MATERIAL_APPLIED_FROM}からの額で、銀合金第1種は1gあたり
             {yen(MATERIAL_PRICE.silver)}円で、金パラの{yen(MATERIAL_PRICE.kinpara)}
             円とは桁が違います。
           </li>

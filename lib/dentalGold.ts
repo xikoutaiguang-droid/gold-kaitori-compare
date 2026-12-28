@@ -150,6 +150,16 @@ export const SHOP_QUOTES: Record<string, DentalQuote> = {
   },
 };
 
+/**
+ * 上の引用(金額入りの4件)がいつから適用された額か。
+ *
+ * 材料価格は3・6・9・12月に改定される。2026年12月の照合では、金額入りの4件が
+ * 告示のページから消えていた(=改定済み)。今の額として書いたり、今日の買取価格と
+ * 割り算したりしないこと。改定後の額を原文で確かめたら、引用・MATERIAL_PRICE・
+ * この日付・DENTAL_CHECKED_AT をそろえて直す。
+ */
+export const MATERIAL_APPLIED_FROM = "2026年6月1日";
+
 /** 告示に書かれている1gあたりの材料価格。上の引用から転記したもの */
 export const MATERIAL_PRICE = {
   /** 歯科鋳造用金銀パラジウム合金(金12％以上) */
@@ -185,8 +195,6 @@ export interface DentalMath {
   knownFloor: number | null;
   /** 買取単価が、その下限に対して何％か */
   ratioToFloor: number | null;
-  /** 買取単価が、保険の材料価格に対して何％か */
-  ratioToMaterial: number;
 }
 
 /**
@@ -220,7 +228,6 @@ export function measureDental(): DentalMath | null {
     palladiumPart,
     knownFloor,
     ratioToFloor: knownFloor === null ? null : (buyPerGram / knownFloor) * 100,
-    ratioToMaterial: (buyPerGram / MATERIAL_PRICE.kinpara) * 100,
   };
 }
 

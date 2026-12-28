@@ -142,6 +142,36 @@ async function filesWithQuotes() {
   return out;
 }
 
+/**
+ * 見つからなかった引用について、いまのページでいちばん近い箇所を返す。
+ *
+ * 「見つからない」だけでは、書き換えられたのか取れないだけなのかが分からず、
+ * 2026年12月は10件前後が何日も出たまま誰も読み直さなかった。告示の金額のように
+ * 数字だけが変わった行は、近い箇所が出れば何に変わったかがログだけで分かる。
+ *
+ * 引用の8文字ずつの並びをページから探し、引用の書き出しに当たる位置へ票を入れる。
+ * いちばん票の集まった位置の周りを返す。どこにも無ければ null。
+ */
+function nearest(text, quote) {
+  const q = fold(quote);
+  const N = 8;
+  const votes = new Map();
+  for (let i = 0; i + N <= q.length; i++) {
+    const gram = q.slice(i, i + N);
+    let at = text.indexOf(gram);
+    for (let hits = 0; at !== -1 && hits < 50; hits++) {
+      // 数文字の増減で位置がずれても同じ箇所とみなす
+      const key = Math.round((at - i) / 10);
+      votes.set(key, (votes.get(key) ?? 0) + 1);
+      at = text.indexOf(gram, at + 1);
+    }
+  }
+  if (!votes.size) return null;
+  const [key] = [...votes].reduce((a, b) => (b[1] > a[1] ? b : a));
+  const start = Math.max(0, key * 10 - 15);
+  return text.slice(start, start + Math.min(q.length, 160) + 45);
+}
+
 async function main() {
   const files = await filesWithQuotes();
   const pairs = [];
@@ -195,7 +225,7 @@ URLが文字列で書かれていないため照合できない行 (${unscannabl
     }
     if (text === null) continue;
     for (const p of list) {
-      if (!text.includes(fold(p.quote))) missing.push(p);
+      if (!text.includes(fold(p.quote))) missing.push({ ...p, near: nearest(text, p.quote), length: text.length });
     }
     await new Promise((r) => setTimeout(r, 1200)); // 相手に連続で当てない
   }
@@ -224,6 +254,11 @@ URLが文字列で書かれていないため照合できない行 (${unscannabl
     for (const m of missing) {
       console.log(`  - [${m.from}] ${m.id} / ${m.sourceUrl}`);
       console.log(`      「${m.quote.slice(0, 70)}${m.quote.length > 70 ? "…" : ""}」`);
+      console.log(
+        m.near
+          ? `      いまのページで近い箇所: …${m.near}…`
+          : `      近い箇所も無し(ページの文字数 ${m.length})`,
+      );
     }
     console.log("\n  ページがJSで描画されていて取れないだけの場合もあります。");
     console.log("  実際に書き換えられていたら、lib/fees.ts の model ごと見直してください");
