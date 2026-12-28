@@ -1,7 +1,7 @@
 {
-  "ranAt": "2026-12-27T16:42:50.605Z",
-  "ok": 21,
-  "ng": 1,
+  "ranAt": "2026-12-28T09:59:54.507Z",
+  "ok": 20,
+  "ng": 2,
   "sources": [
     {
       "id": "otakaraya",
@@ -40,7 +40,7 @@
       "id": "jewel-cafe",
       "ok": true,
       "priceCount": 5,
-      "updatedAt": "2026-12-25",
+      "updatedAt": "2026-12-28",
       "warning": null
     },
     {
@@ -89,7 +89,7 @@
       "id": "manekiya",
       "ok": true,
       "priceCount": 13,
-      "updatedAt": "2026-12-27",
+      "updatedAt": "2026-12-28",
       "warning": null
     },
     {
@@ -108,23 +108,22 @@
     },
     {
       "id": "nexus13",
-      "ok": true,
-      "priceCount": 13,
-      "updatedAt": "2026-12-25",
-      "warning": null
+      "ok": false,
+      "skipped": false,
+      "error": "https://www.nexus13.co.jp/metals/ を 5回試して取得できませんでした: fetch failed (UND_ERR_CONNECT_TIMEOUT: Connect Timeout Error (attempted address: www.nexus13.co.jp:443, timeout: 10000ms)) / fetch failed (UND_ERR_CONNECT_TIMEOUT: Connect Timeout Error (attempted address: www.nexus13.co.jp:443, timeout: 10000ms)) / fetch failed (UND_ERR_CONNECT_TIMEOUT: Connect Timeout Error (attempted address: www.nexus13.co.jp:443, timeout: 10000ms)) / fetch failed (UND_ERR_CONNECT_TIMEOUT: Connect Timeout Error (attempted address: www.nexus13.co.jp:443, timeout: 10000ms)) / fetch failed (UND_ERR_CONNECT_TIMEOUT: Connect Timeout Error (attempted address: www.nexus13.co.jp:443, timeout: 10000ms))"
     },
     {
       "id": "ginzaya",
       "ok": true,
       "priceCount": 1,
-      "updatedAt": "2026-12-26",
+      "updatedAt": "2026-12-28",
       "warning": null
     },
     {
       "id": "okuraya",
       "ok": true,
       "priceCount": 6,
-      "updatedAt": "2026-12-25",
+      "updatedAt": "2026-12-28",
       "warning": null
     },
     {
@@ -155,21 +154,21 @@
       "id": "rodeodrive",
       "ok": true,
       "priceCount": 13,
-      "updatedAt": "2026-12-27",
+      "updatedAt": "2026-12-28",
       "warning": null
     },
     {
       "id": "refasta",
       "ok": true,
       "priceCount": 13,
-      "updatedAt": "2026-12-27",
+      "updatedAt": "2026-12-28",
       "warning": null
     },
     {
       "id": "netoff",
       "ok": true,
       "priceCount": 8,
-      "updatedAt": "2026-12-24",
+      "updatedAt": "2026-12-25",
       "warning": null
     },
     {
@@ -183,14 +182,14 @@
       "id": "brandcom",
       "ok": true,
       "priceCount": 13,
-      "updatedAt": "2026-12-25",
+      "updatedAt": "2026-12-28",
       "warning": null
     },
     {
       "id": "sanoya",
       "ok": true,
       "priceCount": 9,
-      "updatedAt": "2026-12-27",
+      "updatedAt": "2026-12-28",
       "warning": null
     }
   ]
