@@ -25,6 +25,8 @@ export interface DentalQuote {
   /** 原文のまま。要約しない */
   quote: string;
   sourceUrl: string;
+  /** DENTAL_CHECKED_AT より後に読み直した引用だけ、その日付を持つ */
+  checkedAt?: string;
   /** 掲載社の記載なら、その社のID(/company/ へのリンクに使う) */
   shopId?: string;
 }
@@ -39,6 +41,18 @@ export const SURVEYED_SHOPS = 25;
 
 /** 引用をこの日に取り直して原文と一致することを確かめた */
 export const DENTAL_CHECKED_AT = "2026年10月13日";
+
+/**
+ * 材料価格の金額入りの4件を、告示のページと照合し直した日。
+ *
+ * 10月13日に読んだ5,746円などは、2026年6月1日から適用された額だった。その後ページの金額が
+ * 変わっていたので、日次の照合のログに出た原文で直した。ほかの引用は読み直していないので、
+ * DENTAL_CHECKED_AT とは分けてある。
+ */
+export const MATERIAL_CHECKED_AT = "2026年12月30日";
+
+/** 10月13日に読んだときの金パラの額。改定で動くことを示すために残す */
+export const KINPARA_AT_FIRST_READ = 5746;
 
 /**
  * 保険診療で使う歯科材料の価格。厚生労働省の告示「特定保険医療材料及びその材料価格
@@ -63,28 +77,32 @@ export const MATERIAL_QUOTES: Record<string, DentalQuote> = {
   kinpara: {
     sourceId: "mhlw-material-kinpara",
     label: "同 別表Ⅵ 歯科点数表の第2章第12部に規定する特定保険医療材料及びその材料価格",
-    quote: "006 歯科鋳造用金銀パラジウム合金(金12％以上 JIS適合品) 1g 5,746円",
+    quote: "006 歯科鋳造用金銀パラジウム合金(金12％以上 JIS適合品) 1g 5,232円",
     sourceUrl: "https://www.mhlw.go.jp/web/t_doc?dataId=84aa9731&dataType=0&pageNo=3",
+    checkedAt: "2026年12月30日",
   },
   // 同じ表に14カラット(金58.33％以上)の項目もある。純度が違えば価格の桁も違う
   gold14: {
     sourceId: "mhlw-material-gold14",
     label: "同 別表Ⅵ",
-    quote: "002 歯科鋳造用14カラット金合金 インレー用(JIS適合品) 1g 16,789円",
+    quote: "002 歯科鋳造用14カラット金合金 インレー用(JIS適合品) 1g 15,871円",
     sourceUrl: "https://www.mhlw.go.jp/web/t_doc?dataId=84aa9731&dataType=0&pageNo=3",
+    checkedAt: "2026年12月30日",
   },
   braze: {
     sourceId: "mhlw-material-braze",
     label: "同 別表Ⅵ",
-    quote: "010 歯科用金銀パラジウム合金ろう(金15％以上 JIS適合品) 1g 8,250円",
+    quote: "010 歯科用金銀パラジウム合金ろう(金15％以上 JIS適合品) 1g 7,770円",
     sourceUrl: "https://www.mhlw.go.jp/web/t_doc?dataId=84aa9731&dataType=0&pageNo=3",
+    checkedAt: "2026年12月30日",
   },
   // 「銀歯」と呼ばれるもののうち、本当に銀が主体の合金はこの値段
   silver: {
     sourceId: "mhlw-material-silver",
     label: "同 別表Ⅵ",
-    quote: "011 歯科鋳造用銀合金 第1種(銀60％以上インジウム5％未満 JIS適合品) 1g 327円",
+    quote: "011 歯科鋳造用銀合金 第1種(銀60％以上インジウム5％未満 JIS適合品) 1g 296円",
     sourceUrl: "https://www.mhlw.go.jp/web/t_doc?dataId=84aa9731&dataType=0&pageNo=3",
+    checkedAt: "2026年12月30日",
   },
   // この告示に当サイトが読んだ時点で反映されていた、いちばん新しい改正
   amendment: {
@@ -151,23 +169,20 @@ export const SHOP_QUOTES: Record<string, DentalQuote> = {
 };
 
 /**
- * 上の引用(金額入りの4件)がいつから適用された額か。
+ * 告示に書かれている1gあたりの材料価格。上の引用から転記したもの。
  *
- * 材料価格は3・6・9・12月に改定される。2026年12月の照合では、金額入りの4件が
- * 告示のページから消えていた(=改定済み)。今の額として書いたり、今日の買取価格と
- * 割り算したりしないこと。改定後の額を原文で確かめたら、引用・MATERIAL_PRICE・
- * この日付・DENTAL_CHECKED_AT をそろえて直す。
+ * 3・6・9・12月に見直され、データベースへの反映は遅れることがある(10月13日に読んだときも
+ * 最後の改正は6月1日付だった)。今適用されている額として書いたり、今日の買取価格と
+ * 割り算したりしないこと。金額の引用が照合で見つからなくなったら、引用・この値・
+ * MATERIAL_CHECKED_AT をそろえて直す。
  */
-export const MATERIAL_APPLIED_FROM = "2026年6月1日";
-
-/** 告示に書かれている1gあたりの材料価格。上の引用から転記したもの */
 export const MATERIAL_PRICE = {
   /** 歯科鋳造用金銀パラジウム合金(金12％以上) */
-  kinpara: 5746,
+  kinpara: 5232,
   /** 歯科鋳造用14カラット金合金 インレー用 */
-  gold14: 16789,
+  gold14: 15871,
   /** 歯科鋳造用銀合金 第1種 */
-  silver: 327,
+  silver: 296,
 } as const;
 
 /**

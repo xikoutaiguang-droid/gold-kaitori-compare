@@ -10,7 +10,7 @@ import ColumnHero from "@/components/ColumnHero";
 import {
   BENCHMARK_QUOTES,
   SHIPPING_DAY_QUOTE,
-  WEEKEND_CHECKED_AT,
+  TANAKA_SATURDAY_FROM,
   type WeekendQuote,
 } from "@/lib/weekendQuotes";
 
@@ -37,7 +37,7 @@ function Quote({ entry }: { entry: WeekendQuote }) {
         >
           {entry.label}
         </a>
-        （当サイトが{WEEKEND_CHECKED_AT}に確認）
+        （当サイトが{entry.checkedAt}に確認）
       </footer>
     </blockquote>
   );
@@ -201,15 +201,33 @@ export default function WeekendPage() {
 
       {/* ---- 2. なぜ止まるのか(一次情報) ---- */}
       <section className="mb-10">
-        <h2 className="font-serif-jp mb-3 text-lg font-semibold">止まっている理由は、基準が出ないからです</h2>
+        <h2 className="font-serif-jp mb-3 text-lg font-semibold">日曜が止まるのは、基準の価格が土曜のままだからです</h2>
         <p className="mb-3 text-base leading-relaxed">
-          各社が単価を決めるときの目安になっている田中貴金属の地金価格が、土日・祝日には更新されません。同社のページにこう書かれています。
+          各社が単価を決めるときの目安になっている田中貴金属の地金価格が、日曜には新しくなりません。同社のページにこう書かれています。
         </p>
         {BENCHMARK_QUOTES.map((q) => (
           <Quote key={q.sourceId} entry={q} />
         ))}
         <p className="text-base leading-relaxed">
-          つまり土日に見えている数字は、金曜に出た基準のまま置かれているものです。各社が公表している社数そのものも、土日は減ります。
+          つまり日曜に見えている数字は、土曜までに出た基準のまま置かれているものです。各社が公表している社数そのものも、土日は減ります。
+        </p>
+        <h3 className="mb-2 mt-6 text-base font-semibold">土曜の扱いは、2026年12月に変わりました</h3>
+        <p className="mb-3 text-base leading-relaxed">
+          11月までは、土曜に取りに行っても、同社の価格は金曜までの日付のままでした。当サイトの記録で土曜の日付の価格が出てきたのは{jaDate(TANAKA_SATURDAY_FROM)}からです。同じころ、「前日比は、土日・祝日を除く前営業日」と比べるという注記も、上の文に替わっています。
+        </p>
+        {m.saturdayBeforeAfter && (
+          <p className="mb-3 text-base leading-relaxed">
+            では、買取店も土曜に動くようになったのか。金曜と違う24金の単価を出した社は、変わる前の土曜{m.saturdayBeforeAfter.beforeDays}回で平均{pct(m.saturdayBeforeAfter.beforePct)}、変わった後の{m.saturdayBeforeAfter.afterDays}回で平均<strong>{pct(m.saturdayBeforeAfter.afterPct)}</strong>です。
+            {Math.abs(m.saturdayBeforeAfter.afterPct - m.saturdayBeforeAfter.beforePct) < 10
+              ? "いまのところ、はっきりした違いは出ていません。"
+              : m.saturdayBeforeAfter.afterPct > m.saturdayBeforeAfter.beforePct
+                ? "いまのところ、変わった後のほうが動く店が多くなっています。"
+                : "いまのところ、変わった後のほうが動く店は少なくなっています。"}
+            {m.saturdayBeforeAfter.afterDays < 10 && "変わった後の回数がまだ少ないので、傾向と言えるのは先になります。"}
+          </p>
+        )}
+        <p className="text-base leading-relaxed">
+          土曜に売るなら、店の単価が土曜の日付か、金曜のままかを見てください。基準が動いていても、店の単価に入っているとはかぎりません。
         </p>
       </section>
 

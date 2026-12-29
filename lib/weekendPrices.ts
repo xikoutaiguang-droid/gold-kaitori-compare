@@ -1,4 +1,5 @@
 import { getCompanyPriceHistory } from "@/lib/companyHistory";
+import { TANAKA_SATURDAY_FROM } from "@/lib/weekendQuotes";
 import type { Purity } from "@/lib/types";
 
 /**
@@ -119,6 +120,11 @@ export interface WeekendMeasurement {
   weekdayChangedPct: number | null;
   /** 土曜に値を変えた社の割合(%) */
   saturdayChangedPct: number | null;
+  /**
+   * 田中貴金属が土曜にも価格を出すようになった前と後で、土曜に値を変えた社の割合(%)。
+   * どちらかが3回に満たなければ null
+   */
+  saturdayBeforeAfter: { beforePct: number; beforeDays: number; afterPct: number; afterDays: number } | null;
   /** 平日(祝日と12/31〜1/3を除く)に、その日の日付で価格を公表した社数の平均 */
   weekdayPublishing: number | null;
   /** 記録のある 12/31〜1/3(日付の昇順)。曜日・祝日の集計には入れず、ここだけで出す */
@@ -149,6 +155,8 @@ export function measureWeekend(purity: Purity = "k24"): WeekendMeasurement | nul
   // 祝日と年末年始を除いた平日だけの分。曜日ごとの表は祝日も含めた実際の曜日で数える
   const plainPublishing: number[] = [];
   const plainChanged: number[] = [];
+  const satBefore: number[] = [];
+  const satAfter: number[] = [];
   const holidays: HolidayStat[] = [];
   const yearEnds: HolidayStat[] = [];
 
@@ -186,6 +194,7 @@ export function measureWeekend(purity: Purity = "k24"): WeekendMeasurement | nul
       const share = (moved / comparable) * 100;
       if (!yearEnd) (changed[day] = changed[day] ?? []).push(share);
       if (isPlainWeekday) plainChanged.push(share);
+      if (day === "土" && !yearEnd) (date < TANAKA_SATURDAY_FROM ? satBefore : satAfter).push(share);
       if (holiday) {
         holiday.moved = moved;
         holiday.comparable = comparable;
@@ -253,6 +262,15 @@ export function measureWeekend(purity: Purity = "k24"): WeekendMeasurement | nul
     holidayPublishing: round1(mean(holidays.map((h) => h.publishing))),
     holidayChangedPct: round(mean(holidayShares)),
     saturdayChangedPct: round(mean(changed["土"] ?? [])),
+    saturdayBeforeAfter:
+      satBefore.length < 3 || satAfter.length < 3
+        ? null
+        : {
+            beforePct: Math.round(mean(satBefore)!),
+            beforeDays: satBefore.length,
+            afterPct: Math.round(mean(satAfter)!),
+            afterDays: satAfter.length,
+          },
     weekendGaps,
     largestGap,
   };

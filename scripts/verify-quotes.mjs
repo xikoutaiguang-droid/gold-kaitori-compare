@@ -153,8 +153,13 @@ async function filesWithQuotes() {
  * いちばん票の集まった位置の周りを返す。どこにも無ければ null。
  */
 function nearest(text, quote) {
+  // 言い回しごと変わっていると8文字の並びは残らない。大蔵屋の2件は「近い箇所も無し」に
+  // なり何も分からなかったので、見つからなければ短い並びで探し直す。
+  return nearestBy(text, quote, 8) ?? nearestBy(text, quote, 5) ?? nearestBy(text, quote, 4);
+}
+
+function nearestBy(text, quote, N) {
   const q = fold(quote);
-  const N = 8;
   const votes = new Map();
   for (let i = 0; i + N <= q.length; i++) {
     const gram = q.slice(i, i + N);
@@ -168,8 +173,10 @@ function nearest(text, quote) {
   }
   if (!votes.size) return null;
   const [key] = [...votes].reduce((a, b) => (b[1] > a[1] ? b : a));
-  const start = Math.max(0, key * 10 - 15);
-  return text.slice(start, start + Math.min(q.length, 160) + 45);
+  // 前後を広めに出す。さのやの「手数料を差し引いたり…」は、肝心の前半が切れて
+  // 「手数料を引かない」という中身が残っているのかを読み取れなかった。
+  const start = Math.max(0, key * 10 - 100);
+  return text.slice(start, start + Math.min(q.length, 160) + 200);
 }
 
 async function main() {

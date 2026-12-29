@@ -8,7 +8,8 @@ import { articleJsonLd, columnBreadcrumb } from "@/lib/structuredData";
 import {
   DENTAL_CHECKED_AT,
   KINPARA_COMPOSITION,
-  MATERIAL_APPLIED_FROM,
+  KINPARA_AT_FIRST_READ,
+  MATERIAL_CHECKED_AT,
   MATERIAL_PRICE,
   MATERIAL_QUOTES,
   SURVEYED_SHOPS,
@@ -17,7 +18,6 @@ import {
   measureDentalHistory,
   type DentalQuote,
 } from "@/lib/dentalGold";
-import { measureSpread } from "@/lib/spread";
 import { PURITY_LABELS } from "@/lib/types";
 
 const PATH = "/column/dental-gold";
@@ -49,7 +49,7 @@ function Quote({ entry, highlight }: { entry: DentalQuote; highlight?: boolean }
         >
           {entry.label}
         </a>
-        （{DENTAL_CHECKED_AT}に確認）
+        （{entry.checkedAt ?? DENTAL_CHECKED_AT}に確認）
       </footer>
     </blockquote>
   );
@@ -163,7 +163,7 @@ export default function DentalGoldPage() {
         </p>
         <Quote entry={MATERIAL_QUOTES.kinpara} highlight />
         <p className="mb-3 text-sm leading-relaxed text-muted">
-          ここから下で引く告示の金額は、{MATERIAL_APPLIED_FROM}から適用された分です。3か月ごとに見直されるので、今の金額とは違います。ここでは品名と中身を見てください。
+          ここから下で引く告示の金額は、{MATERIAL_CHECKED_AT}に厚生労働省のデータベースに載っていたものです。3か月ごとに見直されるので、いま適用されている額とは違うことがあります。ここでは品名と中身を見てください。
         </p>
         <p className="mb-3 text-base leading-relaxed">
           品名がそのまま答えになっています。
@@ -197,12 +197,13 @@ export default function DentalGoldPage() {
           です。歯科医院が治療に材料を使ったときに、いくらで計算するかという額で、誰かが買い取る値段ではありません。消費税も含まれています。売る金額の目安には使えません。
         </p>
         <p className="mb-3 text-base leading-relaxed">
-          この告示は、改正が繰り返されています。改正文の一覧を見ると、3月・6月・9月・12月の1日付のものが並んでいます。当サイトが読んだ時点で最後に載っていたのは、次の1件でした。
+          この告示は、改正が繰り返されています。改正文の一覧を見ると、3月・6月・9月・12月の1日付のものが並んでいます。当サイトが{DENTAL_CHECKED_AT}に読んだ時点で最後に載っていたのは、次の1件でした。
         </p>
         <Quote entry={MATERIAL_QUOTES.amendment} />
         <p className="text-base leading-relaxed">
-          つまり、上の{yen(MATERIAL_PRICE.kinpara)}
-          円は{MATERIAL_APPLIED_FROM}からの額で、固定ではありません。2026年12月に告示のページと機械で照合したところ、この金額の行はもう見つかりませんでした。改正後の金額は当サイトではまだ確かめられていないので、ここには書いていません。今の額は、出典の告示で確かめてください。
+          そのとき金パラは1gあたり{yen(KINPARA_AT_FIRST_READ)}円でした。{MATERIAL_CHECKED_AT}に照合し直すと、同じ行が
+          <strong>{yen(MATERIAL_PRICE.kinpara)}円</strong>
+          に変わっていました。つまり固定の額ではありません。データベースに新しい改正が載るまでに間が空くこともあるので、いま適用されている額は厚生労働省の最新の告示で確かめてください。
         </p>
       </section>
 
@@ -401,7 +402,7 @@ export default function DentalGoldPage() {
           </li>
           <li>
             <strong>金パラと銀合金は、別の値段です。</strong>
-            上に引いた価格表の行にも「銀歯要問合せ」と添えられています。見た目で自分で決めずに、聞いたほうが確かです。保険の材料価格でも、{MATERIAL_APPLIED_FROM}からの額で、銀合金第1種は1gあたり
+            上に引いた価格表の行にも「銀歯要問合せ」と添えられています。見た目で自分で決めずに、聞いたほうが確かです。保険の材料価格でも、上に引いた銀合金第1種は1gあたり
             {yen(MATERIAL_PRICE.silver)}円で、金パラの{yen(MATERIAL_PRICE.kinpara)}
             円とは桁が違います。
           </li>
@@ -423,7 +424,7 @@ export default function DentalGoldPage() {
         <h2 className="font-serif-jp mb-2 text-base font-semibold">この記事について</h2>
         <p className="text-xs leading-relaxed text-muted">
           材料価格は厚生労働省の法令等データベースにある告示の原文から、{DENTAL_CHECKED_AT}
-          に読んで転記しました。各社の記載も同じ日に公式サイトから引いています。要約ではなく、書かれている文をそのまま載せています。引用した文が出典から消えていないかは、当サイトの日次の点検で毎日取り直して照合しています。
+          に読んで転記し、金額の行は{MATERIAL_CHECKED_AT}に直しました。各社の記載は{DENTAL_CHECKED_AT}に公式サイトから引いています。要約ではなく、書かれている文をそのまま載せています。引用した文が出典から消えていないかは、当サイトの日次の点検で毎日取り直して照合しています。
         </p>
         <p className="mt-2 text-xs leading-relaxed text-muted">
           買取単価と{PURITY_LABELS.k24}・{PURITY_LABELS.k14}

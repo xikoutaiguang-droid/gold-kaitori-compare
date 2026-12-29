@@ -17,24 +17,35 @@ export interface WeekendQuote {
   /** 原文のまま。要約しない */
   quote: string;
   sourceUrl: string;
+  /** 原文と一致することを確かめた日 */
+  checkedAt: string;
 }
 
-/** 引用をこの日に取り直して原文と一致することを確かめた */
-export const WEEKEND_CHECKED_AT = "2026年10月15日";
+/**
+ * 田中貴金属の公表日が、はじめて土曜の日付になった日。
+ *
+ * それまでの注記は「前日比は、土日・祝日を除く前営業日の9:30の価格と比較」
+ * 「土日・祝日の地金価格は、マーケット市況情報をご参照ください」で、土曜に取りに行っても
+ * 金曜の日付の価格しか無かった。日次の照合では2026-12-03まで原文に在り、12-04から消えている。
+ * 記事は「土日には更新されない」と書いたままで、12月30日に直した。
+ */
+export const TANAKA_SATURDAY_FROM = "2026-12-05";
 
 /** 建値を出している側が、土日と前日比をどう扱うと書いているか */
 export const BENCHMARK_QUOTES: WeekendQuote[] = [
   {
     sourceId: "tanaka-prev-day",
     label: "田中貴金属工業「貴金属価格情報」",
-    quote: "※前日比は、土日・祝日を除く前営業日の9:30の価格と比較して算出しています。",
+    quote: "※前日比は、日曜日を除く前日9:30の価格と比較して算出しています。",
     sourceUrl: "https://gold.tanaka.co.jp/commodity/souba/",
+    checkedAt: "2026年12月30日",
   },
   {
-    sourceId: "tanaka-weekend",
+    sourceId: "tanaka-sunday",
     label: "田中貴金属工業「貴金属価格情報」",
-    quote: "※土日・祝日の地金価格は、マーケット市況情報をご参照ください。",
+    quote: "※日曜日の価格は、原則土曜日の価格と同一です。",
     sourceUrl: "https://gold.tanaka.co.jp/commodity/souba/",
+    checkedAt: "2026年12月30日",
   },
 ];
 
@@ -44,4 +55,5 @@ export const SHIPPING_DAY_QUOTE: WeekendQuote = {
   label: "ネクサス「買取についての注意事項」",
   quote: "宅配買取をご利用の場合、到着日の買取価格で査定致します。",
   sourceUrl: "https://www.nexus13.co.jp/buy2/notice.php",
+  checkedAt: "2026年10月15日",
 };
