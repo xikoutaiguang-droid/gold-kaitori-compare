@@ -1,5 +1,5 @@
 {
-  "ranAt": "2026-12-29T17:37:17.625Z",
+  "ranAt": "2026-12-30T09:32:09.497Z",
   "ok": 21,
   "ng": 1,
   "sources": [
@@ -40,7 +40,7 @@
       "id": "jewel-cafe",
       "ok": true,
       "priceCount": 5,
-      "updatedAt": "2026-12-29",
+      "updatedAt": "2026-12-30",
       "warning": null
     },
     {
@@ -124,7 +124,7 @@
       "id": "okuraya",
       "ok": true,
       "priceCount": 6,
-      "updatedAt": "2026-12-29",
+      "updatedAt": "2026-12-30",
       "warning": null
     },
     {
@@ -155,14 +155,14 @@
       "id": "rodeodrive",
       "ok": true,
       "priceCount": 13,
-      "updatedAt": "2026-12-29",
+      "updatedAt": "2026-12-30",
       "warning": null
     },
     {
       "id": "refasta",
       "ok": true,
       "priceCount": 13,
-      "updatedAt": "2026-12-29",
+      "updatedAt": "2026-12-30",
       "warning": null
     },
     {
@@ -190,7 +190,7 @@
       "id": "sanoya",
       "ok": true,
       "priceCount": 9,
-      "updatedAt": "2026-12-29",
+      "updatedAt": "2026-12-30",
       "warning": null
     }
   ]
