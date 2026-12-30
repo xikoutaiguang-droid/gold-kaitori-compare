@@ -62,9 +62,16 @@ const WEEKDAY_HOLIDAYS: Record<string, string> = {
   "2027-11-23": "勤労感謝の日",
 };
 
-/** 12月31日〜1月3日。平日・土日・祝日のどの集計にも混ぜない */
+/**
+ * 12月28日〜1月3日。平日・土日・祝日のどの集計にも混ぜない。
+ *
+ * はじめは12月31日からにしていた。2026年は12月28日(月)〜30日(水)が平日なのに、
+ * その日付で単価を出した社が10〜13社と、ふだんの平日(20社前後)の6割ほどしかなく、
+ * 8社は12月25日(金)の値のままだった。平日に数えると平日の割合が低く出るので、
+ * 仕事納めの28日から年末年始として分ける。
+ */
 function isYearEnd(iso: string): boolean {
-  return /-(12-31|01-0[1-3])$/.test(iso);
+  return /-(12-(28|29|30|31)|01-0[1-3])$/.test(iso);
 }
 
 function addDays(iso: string, n: number): string {
@@ -116,7 +123,7 @@ export interface WeekendMeasurement {
   byDay: DayStat[];
   /** 日曜に値を変えた社の割合(%)。0 なら「日曜はどこも動かない」 */
   sundayChangedPct: number | null;
-  /** 平日(月〜金。祝日と12/31〜1/3を除く)で値を変えた社の割合(%)の平均 */
+  /** 平日(月〜金。祝日と12/28〜1/3を除く)で値を変えた社の割合(%)の平均 */
   weekdayChangedPct: number | null;
   /** 土曜に値を変えた社の割合(%) */
   saturdayChangedPct: number | null;
@@ -125,10 +132,12 @@ export interface WeekendMeasurement {
    * どちらかが3回に満たなければ null
    */
   saturdayBeforeAfter: { beforePct: number; beforeDays: number; afterPct: number; afterDays: number } | null;
-  /** 平日(祝日と12/31〜1/3を除く)に、その日の日付で価格を公表した社数の平均 */
+  /** 平日(祝日と12/28〜1/3を除く)に、その日の日付で価格を公表した社数の平均 */
   weekdayPublishing: number | null;
-  /** 記録のある 12/31〜1/3(日付の昇順)。曜日・祝日の集計には入れず、ここだけで出す */
+  /** 記録のある 12/28〜1/3(日付の昇順)。曜日・祝日の集計には入れず、ここだけで出す */
   yearEnds: HolidayStat[];
+  /** 年末年始のうち土日を除いた日に、その日の日付で単価を出した社数の平均 */
+  yearEndPublishing: number | null;
   /** 記録期間に入っている、平日に重なった祝日(日付の昇順) */
   holidays: HolidayStat[];
   /** 祝日に公表した社数の平均 */
@@ -219,7 +228,7 @@ export function measureWeekend(purity: Purity = "k24"): WeekendMeasurement | nul
   const isWeekend = (iso: string) => dayOf(iso) === "土" || dayOf(iso) === "日";
   for (const friday of dates) {
     if (dayOf(friday) !== "金") continue;
-    // 金曜が12/31〜1/3に入る年は、その金曜の値も止まっているので、年内最後の平日から比べる
+    // 金曜が12/28〜1/3に入る年は、その金曜の値も止まっているので、年内最後の平日から比べる
     let from = friday;
     if (isYearEnd(from)) while (isYearEnd(from) || isWeekend(from)) from = addDays(from, -1);
     // 月曜が祝日の週や年末年始は、月曜の値も止まったままなので、休み明けの最初の平日まで進める
@@ -259,6 +268,9 @@ export function measureWeekend(purity: Purity = "k24"): WeekendMeasurement | nul
     weekdayPublishing: round1(mean(plainPublishing)),
     holidays,
     yearEnds,
+    yearEndPublishing: round1(
+      mean(yearEnds.filter((h) => !isWeekend(h.date)).map((h) => h.publishing)),
+    ),
     holidayPublishing: round1(mean(holidays.map((h) => h.publishing))),
     holidayChangedPct: round(mean(holidayShares)),
     saturdayChangedPct: round(mean(changed["土"] ?? [])),

@@ -152,7 +152,13 @@ export default function WeekendPage() {
             休みのあいだに動いた相場は、休み明けの単価にまとめて出ます。上がることも下がることもあり、どちらになるかは前もって分かりません。
           </li>
           <li>
-            年末年始は、店が開いているかと、出ている単価が何日のものかを先に確かめてください。
+            {m.yearEnds.length > 0 && m.yearEndPublishing !== null && m.weekdayPublishing !== null ? (
+              <>
+                年末年始(12月28日〜1月3日)は、土日を除いた日でも、その日の日付で単価を出した社が平均<strong>{m.yearEndPublishing.toFixed(1)}社</strong>でした。ふだんの平日は{m.weekdayPublishing.toFixed(1)}社です。店が開いているかと、出ている単価が何日のものかを先に確かめてください。
+              </>
+            ) : (
+              "年末年始は、店が開いているかと、出ている単価が何日のものかを先に確かめてください。"
+            )}
           </li>
         </ul>
         {m.holidays.length > 0 && (
@@ -272,7 +278,7 @@ export default function WeekendPage() {
           <h2 className="font-serif-jp mb-3 text-lg font-semibold">動かなかったぶんは、休み明けにまとめて出ます</h2>
           <p className="mb-3 text-base leading-relaxed">
             値が止まっていても、世界の金相場は動いています。金曜から休み明けの最初の平日(ふつうは月曜、月曜が祝日ならその次の平日)までに、掲載社の24金の単価がどれだけ変わったかを記録から拾いました。
-            {m.yearEnds.length > 0 && "金曜が12月31日〜1月3日に入る年は、年内最後の平日から比べています。"}
+            {m.yearEnds.length > 0 && "金曜が12月28日〜1月3日に入る年は、年内最後の平日から比べています。"}
           </p>
           <ul className="mb-3 border-y border-border divide-y divide-border/60">
             {m.weekendGaps.map((g) => (
@@ -311,10 +317,15 @@ export default function WeekendPage() {
           <HolidayList items={m.holidays} />
           <p className="mb-3 text-base leading-relaxed">
             当サイトが各社の価格を記録し始めたのは{m.firstDate.slice(0, 4)}年{Number(m.firstDate.slice(5, 7))}月です。{m.yearEnds.length > 0
-              ? "下は、年末年始(12月31日〜1月3日)の記録です。曜日や祝日の割合には混ぜていません。"
+              ? "下は、年末年始(12月28日〜1月3日)の記録です。曜日や祝日の割合には混ぜていません。"
               : "年末年始の記録は、たまり次第ここに足します。それまでは、上の祝日の動きを手がかりにしてください。"}
           </p>
           {m.yearEnds.length > 0 && <HolidayList items={m.yearEnds} />}
+          {m.yearEnds.length > 0 && (
+            <p className="mb-3 text-base leading-relaxed">
+              単価が前の日付のままでも、店がその値段で買っていることはあります。ただ、そのあいだに相場が動いていると、休み明けにまとめて変わることがあります。古い日付の単価を見て出かけると、店で聞く金額と違うことがあります。通信の都合で当サイトが読めなかった社も、この社数には入っていません。
+            </p>
+          )}
           <p className="mb-3 text-base leading-relaxed">
             年末年始に売るなら、次の3つを先に確かめると行き違いが減ります。
           </p>
@@ -373,7 +384,7 @@ export default function WeekendPage() {
       <section className="mb-10 rounded-xl border border-border bg-surface p-4">
         <h2 className="font-serif-jp mb-2 text-base font-semibold">この記録について</h2>
         <p className="text-xs leading-relaxed text-muted">
-          各社が公式サイトで公表している買取参考価格を、当サイトが毎日くりかえし取得して記録したものです。期間は{jaDate(m.firstDate)}から{jaDate(m.lastDate)}までの{m.days}日ぶんで、日付はその社が価格を公表した日です。「値を変えた社の割合」は、前日と当日の両方で価格を取れた社だけで数えています。記録が飛んだ区間は前日比にならないため除いています。{m.yearEnds.length > 0 && "12月31日〜1月3日は、曜日ごとの数にも祝日の数にも入れていません。"}買取店の公式サイトは自社の当日の価格しか載せないので、曜日ごとの比較は記録している側でしか作れません。数字はページを作るたびに最新の記録から計算し直しています。
+          各社が公式サイトで公表している買取参考価格を、当サイトが毎日くりかえし取得して記録したものです。期間は{jaDate(m.firstDate)}から{jaDate(m.lastDate)}までの{m.days}日ぶんで、日付はその社が価格を公表した日です。「値を変えた社の割合」は、前日と当日の両方で価格を取れた社だけで数えています。記録が飛んだ区間は前日比にならないため除いています。{m.yearEnds.length > 0 && "12月28日〜1月3日は、曜日ごとの数にも祝日の数にも入れていません。"}買取店の公式サイトは自社の当日の価格しか載せないので、曜日ごとの比較は記録している側でしか作れません。数字はページを作るたびに最新の記録から計算し直しています。
         </p>
       </section>
 

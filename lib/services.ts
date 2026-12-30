@@ -207,10 +207,11 @@ export const SERVICE_RECORDS: ServiceRecord[] = [
     companyId: "okuraya",
     sourceUrl: "https://okuraya.jp/",
     checkedAt: "2026-09-25",
-    storefront: {
-      quote: "店頭買取では5分～10分程度でカンタン・スピーディにお客様の品物を査定し",
-    },
-    visit: { quote: "お客様のご自宅に伺って買取いたします。" },
+    // 店頭「5分～10分程度で…」と出張「お客様のご自宅に伺って買取いたします。」の2つの引用は、
+    // 2026-12-30の照合でこのページに見つからず外した。方法の記録は checkedAt に読んだときのもの。
+    // いまも出張に来るかは確かめられていないので、公式サイトを開ける環境で読み直すこと。
+    storefront: {},
+    visit: {},
   },
   {
     companyId: "brandoff",

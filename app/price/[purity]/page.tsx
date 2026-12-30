@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import CompanyTable from "@/components/CompanyTable";
 import JsonLd from "@/components/JsonLd";
+import MarketClosedNotice from "@/components/MarketClosedNotice";
 import PriceFreshness from "@/components/PriceFreshness";
 import PurityLinks from "@/components/PurityLinks";
 import RelatedColumns from "@/components/RelatedColumns";
@@ -149,6 +150,9 @@ export default async function PurityPricePage({
             </p>
           </div>
           <PriceFreshness className="mt-3" />
+          <div className="mt-4">
+            <MarketClosedNotice />
+          </div>
         </section>
       ) : (
         <p className="mb-8 text-sm text-muted">

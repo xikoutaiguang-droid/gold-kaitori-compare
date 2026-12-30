@@ -261,9 +261,13 @@ export const FEE_DISCLOSURES: FeeDisclosure[] = [
     companyId: "sanoya",
     checkedScope: "price",
     model: "free",
-    quote: "手数料を差し引いたり、お品物によって買取単価を下げたりすることはありません。",
+    // 10-14に読んだ「手数料を差し引いたり、お品物によって買取単価を下げたりすることは
+    // ありません。」は、少なくとも11月下旬から原文に無い。12-30の日次の照合が出した
+    // 原文は「…料等を差し引くお店もありますが、さのやでは(下の引用)」で、
+    // 引かれないという中身は残っているので free のまま、いまの文に差し替えた。
+    quote: "さのやでは今日の表示価格×g数がお客様に実際にお渡しする価格になります。",
     sourceUrl: "https://www.sanoya.co.jp/gold/",
-    checkedAt: "2026-10-14",
+    checkedAt: "2026-12-30",
   },
 ];
 
