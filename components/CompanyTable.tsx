@@ -10,6 +10,7 @@ import CompanyLogo from "@/components/CompanyLogo";
 import PriceBar from "@/components/PriceBar";
 import CaveatNote from "@/components/CaveatNote";
 import { feeDisclosureFor } from "@/lib/fees";
+import { isUndatedPrice } from "@/lib/undatedPrices";
 import { deductionFor, UNDISCLOSED_FEE_COMPANIES } from "@/lib/feeDeductions";
 import ReferenceDiff from "@/components/ReferenceDiff";
 import PrBadge from "@/components/PrBadge";
@@ -28,6 +29,13 @@ const PURITY_OPTIONS: Purity[] = [...GOLD_PURITIES, ...PLATINUM_PURITIES, ...SIL
 function splitName(name: string): { main: string; sub: string | null } {
   const m = /^(.+?)\s*([(（].+[)）])$/.exec(name);
   return m ? { main: m[1], sub: m[2] } : { main: name, sub: null };
+}
+
+/** 日付を読み取れていない社は、取得日を「更新日」と呼ばない */
+function priceDateLabel(c: Company): string {
+  const d = c.priceData.updatedAt;
+  if (!d) return "更新日: -";
+  return isUndatedPrice(c.id) ? `取得日: ${d}（店の更新日は読み取れていません）` : `更新日: ${d}`;
 }
 
 export default function CompanyTable({
@@ -389,7 +397,7 @@ export default function CompanyTable({
                 <div className={cardClassName}>
                   {body}
                   <div className="mt-2.5 flex flex-col gap-2 pl-8 text-xs text-muted sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
-                    <span>更新日: {c.priceData.updatedAt ?? "-"}</span>
+                    <span>{priceDateLabel(c)}</span>
                     {/* 指で押す前提の大きさにする。テキストリンクのままだと
                         行の高さぶんしか当たり判定がなく、スマホで狙いにくい。
                         min-h-11 は44px相当で、iOSが示す最小タップ領域。 */}
@@ -428,7 +436,7 @@ export default function CompanyTable({
                 >
                   {body}
                   <div className="mt-2.5 flex items-center justify-between gap-2 pl-8 text-xs text-muted">
-                    <span>更新日: {c.priceData.updatedAt ?? "-"}</span>
+                    <span>{priceDateLabel(c)}</span>
                     {/* カード全体がリンクなので当たり判定は足りているが、
                         押せる場所だと分かるように見た目をボタンに揃える。 */}
                     <span className="flex min-h-11 shrink-0 items-center justify-center rounded-lg border border-border bg-surface-2/60 px-4 text-sm font-medium text-accent-strong">

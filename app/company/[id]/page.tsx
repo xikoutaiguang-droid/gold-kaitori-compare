@@ -30,6 +30,7 @@ import { getPriceHistory } from "@/lib/priceHistory";
 import { feeDisclosureFor, FEE_MODEL_LABEL } from "@/lib/fees";
 import RelatedColumns from "@/components/RelatedColumns";
 import CompanyCta from "@/components/CompanyCta";
+import { isUndatedPrice } from "@/lib/undatedPrices";
 
 /**
  * その社を代表する純度。公表している中で、いちばん上に当たったものを使う。
@@ -79,7 +80,7 @@ export async function generateMetadata({
   const alsoList = `対応地域・店舗数・買取方法${hasReview ? "・Google口コミの評価" : ""}`;
   const description = headlinePrice
     ? `${company.name}の金・プラチナ買取価格を、掲載中の買取店と横並びで比較できます。` +
-      `${day ? `${day}時点の` : ""}${PURITY_LABELS[headlinePurity as Purity]}の買取参考価格は1gあたり${headlinePrice.toLocaleString("ja-JP")}円` +
+      `${day ? `${day}${isUndatedPrice(company.id) ? "に取得した" : "時点の"}` : ""}${PURITY_LABELS[headlinePurity as Purity]}の買取参考価格は1gあたり${headlinePrice.toLocaleString("ja-JP")}円` +
       `${s ? `(掲載${s.total}社中${s.rank}位)` : ""}。` +
       `${alsoList}もまとめています。`
     : company.priceData.staleDays !== undefined
@@ -209,6 +210,7 @@ export default async function CompanyPage({ params }: { params: Promise<{ id: st
   const { id } = await params;
   const company = getCompanyById(id);
   if (!company) notFound();
+  const undated = isUndatedPrice(company.id);
 
   const gold = getStandings(company, GOLD_PURITIES);
   const platinum = getStandings(company, PLATINUM_PURITIES);
@@ -281,7 +283,10 @@ export default async function CompanyPage({ params }: { params: Promise<{ id: st
           <div className="mb-3 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
             <h2 className="text-sm font-semibold">今日の買取価格</h2>
             {company.priceData.updatedAt && (
-              <span className="text-xs text-muted">{formatRecordDay(company.priceData.updatedAt)}時点</span>
+              <span className="text-xs text-muted">
+                {formatRecordDay(company.priceData.updatedAt)}
+                {undated ? "に取得(店の単価の日付は読み取れていません)" : "時点"}
+              </span>
             )}
           </div>
           <dl className="flex flex-col gap-3">
@@ -461,7 +466,7 @@ export default async function CompanyPage({ params }: { params: Promise<{ id: st
                 {company.name}の公表価格ページ
               </a>
               {company.priceData.updatedAt
-                ? `（${formatRecordDay(company.priceData.updatedAt)}時点）`
+                ? `（${formatRecordDay(company.priceData.updatedAt)}${undated ? "に取得" : "時点"}）`
                 : ""}
               {formatFetchedAt(company.priceData.fetchedAt) && (
                 <>

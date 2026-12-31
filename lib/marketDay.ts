@@ -1,5 +1,6 @@
 import rawOutlook from "@/data/futuresOutlook.json";
 import { getCompanies, getReferenceRate } from "@/lib/companies";
+import { isUndatedPrice } from "@/lib/undatedPrices";
 
 /**
  * 市場が動いていない日かどうか。
@@ -57,7 +58,7 @@ export function getMarketStatus(): MarketStatus | null {
 export interface LaggingPrices {
   /** 公表日が LAG_DAYS 日以上前の社数 */
   lagging: number;
-  /** 価格を出している社数 */
+  /** 価格を出していて、単価の日付を読み取れている社数 */
   priced: number;
   /** そのうち、いちばん多い公表日 */
   commonDate: string;
@@ -72,7 +73,7 @@ export function getLaggingPrices(): LaggingPrices | null {
   const now = new Date();
   const today = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
   const dated = getCompanies().filter(
-    (c) => c.priceData.updatedAt && Object.keys(c.priceData.prices).length > 0,
+    (c) => !isUndatedPrice(c.id) && c.priceData.updatedAt && Object.keys(c.priceData.prices).length > 0,
   );
   const old = dated
     .map((c) => c.priceData.updatedAt!)

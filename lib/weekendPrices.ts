@@ -1,5 +1,7 @@
 import { getCompanyPriceHistory } from "@/lib/companyHistory";
 import { TANAKA_SATURDAY_FROM } from "@/lib/weekendQuotes";
+import { getCompanies } from "@/lib/companies";
+import { isUndatedPrice } from "@/lib/undatedPrices";
 import type { Purity } from "@/lib/types";
 
 /**
@@ -66,12 +68,20 @@ const WEEKDAY_HOLIDAYS: Record<string, string> = {
  * 12月28日〜1月3日。平日・土日・祝日のどの集計にも混ぜない。
  *
  * はじめは12月31日からにしていた。2026年は12月28日(月)〜30日(水)が平日なのに、
- * その日付で単価を出した社が10〜13社と、ふだんの平日(20社前後)の6割ほどしかなく、
+ * その日付で単価を出した社が(日付を読み取れない社を除いて)8〜10社と、ふだんの平日の半分ほどしかなく、
  * 8社は12月25日(金)の値のままだった。平日に数えると平日の割合が低く出るので、
  * 仕事納めの28日から年末年始として分ける。
  */
 function isYearEnd(iso: string): boolean {
   return /-(12-(28|29|30|31)|01-0[1-3])$/.test(iso);
+}
+
+/**
+ * その日の日付で単価を出した社数。単価の日付を読み取れていない社は数えない。
+ * それらの社の記録は取得日で付いているので、値を据え置いていても毎日1社ぶん増えてしまう。
+ */
+function publishers(companies: Record<string, unknown>): number {
+  return Object.keys(companies).filter((id) => !isUndatedPrice(id)).length;
 }
 
 function addDays(iso: string, n: number): string {
@@ -103,7 +113,7 @@ export interface DayStat {
   day: DayLabel;
   /** その曜日を何日ぶん記録しているか */
   samples: number;
-  /** その日の日付で価格を公表した社数の平均 */
+  /** その日の日付で価格を公表した社数の平均(単価の日付を読み取れていない社は数えない) */
   publishing: number;
   /**
    * 前日と1円でも違う値を出した社の割合(%)。
@@ -174,13 +184,13 @@ export function measureWeekend(purity: Purity = "k24"): WeekendMeasurement | nul
     const day = dayOf(date);
     const today = byDate.get(date) ?? {};
     const yearEnd = isYearEnd(date);
-    if (!yearEnd) (publishing[day] = publishing[day] ?? []).push(Object.keys(today).length);
+    if (!yearEnd) (publishing[day] = publishing[day] ?? []).push(publishers(today));
 
     const holidayName = yearEnd ? "年末年始" : WEEKDAY_HOLIDAYS[date];
     const isPlainWeekday = !holidayName && day !== "土" && day !== "日";
-    if (isPlainWeekday) plainPublishing.push(Object.keys(today).length);
+    if (isPlainWeekday) plainPublishing.push(publishers(today));
     const holiday: HolidayStat | null = holidayName
-      ? { date, name: holidayName, publishing: Object.keys(today).length, moved: null, comparable: 0 }
+      ? { date, name: holidayName, publishing: publishers(today), moved: null, comparable: 0 }
       : null;
     if (holiday) (yearEnd ? yearEnds : holidays).push(holiday);
 
@@ -286,4 +296,81 @@ export function measureWeekend(purity: Purity = "k24"): WeekendMeasurement | nul
     weekendGaps,
     largestGap,
   };
+}
+
+export interface YearEndShop {
+  id: string;
+  name: string;
+  /** 12/28〜1/3のうち、その日の日付で単価を出した日(昇順) */
+  dates: string[];
+  /** 12/28より前の、いちばん新しい単価の日付 */
+  before: string | null;
+}
+
+export interface YearEndByShop {
+  /** 記録のある最初と最後の日 */
+  from: string;
+  to: string;
+  /** 単価の日付が進んだ日が多い順。同じなら新しい日付まで出した店が先 */
+  shops: YearEndShop[];
+  /** 日付を読み取れていない店。値が前日の記録から変わった日 */
+  undated: { name: string; changedOn: string[] }[];
+  /** 期間中に当サイトが読めない日があり、数えていない店 */
+  unread: string[];
+}
+
+/**
+ * 年末年始に当サイトが店のページを読めない日があった社(年は12月の年)。
+ * 読めなかっただけの店を「単価を更新していない」と書かないため、店ごとの一覧から外す。
+ * 2026年: ゴールドミセスは12/24を最後に取得が止まっている。買取大吉は403で読めない日が多い。
+ */
+const YEAR_END_UNREAD: Record<string, string[]> = {
+  "2026": ["goldmrs", "kaitori-daikichi"],
+};
+
+/** いちばん新しい年末年始について、どの店の単価の日付がいつ進んだか */
+export function measureYearEndByShop(): YearEndByShop | null {
+  const entries = [...getCompanyPriceHistory().entries].sort((a, b) => a.date.localeCompare(b.date));
+  const season = (iso: string) =>
+    iso.slice(5, 7) === "01" ? String(Number(iso.slice(0, 4)) - 1) : iso.slice(0, 4);
+  const last = entries.filter((e) => isYearEnd(e.date)).at(-1);
+  if (!last) return null;
+  const year = season(last.date);
+  const inSeason = entries.filter((e) => isYearEnd(e.date) && season(e.date) === year);
+  const from = inSeason[0].date;
+  const earlier = entries.filter((e) => e.date < from);
+  const unreadIds = YEAR_END_UNREAD[year] ?? [];
+
+  const shops: YearEndShop[] = [];
+  const undated: YearEndByShop["undated"] = [];
+  const unread: string[] = [];
+  for (const c of getCompanies()) {
+    const lastBefore = earlier.filter((e) => e.companies[c.id]).at(-1);
+    const own = inSeason.filter((e) => e.companies[c.id]);
+    if (!lastBefore && !own.length) continue;
+    if (unreadIds.includes(c.id)) {
+      unread.push(c.name);
+    } else if (isUndatedPrice(c.id)) {
+      const changedOn: string[] = [];
+      let prev = lastBefore?.companies[c.id];
+      for (const e of own) {
+        const now = e.companies[c.id]!;
+        // 片方にしか無い純度は、読み取りの抜けかもしれないので変化に数えない
+        if (prev && (Object.keys(now) as Purity[]).some((p) => prev![p] !== undefined && prev![p] !== now[p])) {
+          changedOn.push(e.date);
+        }
+        prev = now;
+      }
+      undated.push({ name: c.name, changedOn });
+    } else {
+      shops.push({ id: c.id, name: c.name, dates: own.map((e) => e.date), before: lastBefore?.date ?? null });
+    }
+  }
+  shops.sort(
+    (a, b) =>
+      b.dates.length - a.dates.length ||
+      (b.dates.at(-1) ?? b.before ?? "").localeCompare(a.dates.at(-1) ?? a.before ?? "") ||
+      a.name.localeCompare(b.name, "ja"),
+  );
+  return { from, to: last.date, shops, undated, unread };
 }

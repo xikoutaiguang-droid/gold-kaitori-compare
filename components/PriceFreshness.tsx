@@ -34,6 +34,7 @@ export default function PriceFreshness({ className = "" }: { className?: string 
         ))}
       </span>
       {s.byDate.length > 1 && "（市場が動かない日は、前の営業日の価格を据え置く店があります）"}
+      {s.undated > 0 && `。ほかに、単価の日付を読み取れていない店が${s.undated}社あります`}
       {fetched && `。当サイトが各社の公式サイトを確認したのは${fetched}（日本時間）です。`}
       <Link href="/about" className="ml-1 underline underline-offset-2 hover:no-underline">
         集め方

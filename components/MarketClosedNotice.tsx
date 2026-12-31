@@ -28,7 +28,7 @@ export default function MarketClosedNotice() {
       {lag && (
         <p>
           <span className="font-medium text-foreground/80">
-            単価の日付が4日以上前のままの店が、{lag.priced}社中{lag.lagging}社あります（いちばん多いのは{jaDate(lag.commonDate)}）。
+            単価の日付が4日以上前のままの店が、日付の分かる{lag.priced}社中{lag.lagging}社あります（いちばん多いのは{jaDate(lag.commonDate)}）。
           </span>
           {lag.marketMovePct !== null &&
             Math.abs(lag.marketMovePct) >= 0.5 &&

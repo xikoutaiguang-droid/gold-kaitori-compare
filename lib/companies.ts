@@ -2,6 +2,7 @@ import rawCompanies from "@/data/companies.json";
 import rawReferenceRate from "@/data/referenceRate.json";
 import rawOutlook from "@/data/futuresOutlook.json";
 import type { Company, Purity, Region } from "@/lib/types";
+import { isUndatedPrice } from "@/lib/undatedPrices";
 
 export interface ReferenceRate {
   source: string;
@@ -188,8 +189,10 @@ export function formatPriceDay(iso: string | undefined | null): string | null {
 }
 
 export interface PriceDateSummary {
-  /** 公表日ごとの社数。新しい日が先 */
+  /** 公表日ごとの社数。新しい日が先。日付を読み取れていない社(undated)は入れない */
   byDate: { date: string; count: number }[];
+  /** 単価の日付を読み取れておらず、取得日しか分からない社数 */
+  undated: number;
   /** いちばん新しい公表日 */
   latest: string | null;
   /** 当サイトが最後に価格を取りに行った時刻(ISO) */
@@ -215,7 +218,7 @@ export function priceDateSummary(companies: Company[] = getCompanies()): PriceDa
   const counts = new Map<string, number>();
   for (const c of priced) {
     const d = c.priceData.updatedAt;
-    if (!d) continue;
+    if (!d || isUndatedPrice(c.id)) continue;
     counts.set(d, (counts.get(d) ?? 0) + 1);
   }
   const byDate = [...counts.entries()]
@@ -230,6 +233,7 @@ export function priceDateSummary(companies: Company[] = getCompanies()): PriceDa
 
   return {
     byDate,
+    undated: priced.filter((c) => isUndatedPrice(c.id)).length,
     latest: byDate[0]?.date ?? null,
     fetchedAt: fetchedAt ?? null,
     priced: priced.length,

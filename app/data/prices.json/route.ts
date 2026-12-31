@@ -1,6 +1,7 @@
 import { SITE_NAME, SITE_URL, OPERATOR_NAME } from "@/lib/siteConfig";
 import { getCompanies, getReferenceRate, PRICE_MAX_AGE_DAYS } from "@/lib/companies";
 import { getPriceHistory } from "@/lib/priceHistory";
+import { isUndatedPrice } from "@/lib/undatedPrices";
 
 /**
  * 当サイトが集めている価格を、そのまま機械で読める形で出す。
@@ -37,6 +38,7 @@ function build() {
       "各社が公表している参考価格であり、実際の査定額を保証するものではない",
       "宝飾品のスクラップを前提とした価格で、地金(インゴット)とは前提が異なる社がある",
       `公表から${PRICE_MAX_AGE_DAYS}日を超えた価格は、同じ日の比較に使えないものとして prices を空にしている`,
+      "updatedAtKind が fetched の社は、店のページから単価の日付を読み取れておらず、updatedAt は当サイトの取得日。値がいつから同じかは示していない",
       "一部の社は手数料や分析料を単価から差し引くため、この値がそのまま受け取れる額ではない",
     ],
     generatedAt: new Date().toISOString(),
@@ -55,6 +57,7 @@ function build() {
       page: `${SITE_URL}/company/${c.id}`,
       regions: c.regions,
       updatedAt: c.priceData.updatedAt,
+      updatedAtKind: !c.priceData.updatedAt ? null : isUndatedPrice(c.id) ? "fetched" : "published",
       fetchedAt: c.priceData.fetchedAt ?? null,
       pricesPerGramJpy: c.priceData.prices,
     })),

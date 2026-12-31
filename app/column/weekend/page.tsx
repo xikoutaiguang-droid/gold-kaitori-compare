@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { formatRecordDay } from "@/lib/recordDay";
 import Link from "next/link";
-import { measureWeekend, type HolidayStat } from "@/lib/weekendPrices";
+import { measureWeekend, measureYearEndByShop, type HolidayStat } from "@/lib/weekendPrices";
 import JsonLd from "@/components/JsonLd";
 import { articleJsonLd, columnBreadcrumb } from "@/lib/structuredData";
 import OtherColumns from "@/components/OtherColumns";
@@ -79,6 +79,7 @@ function jaDate(iso: string): string {
   return `${formatRecordDay(iso)}(${w})`;
 }
 
+const md = (iso: string) => `${Number(iso.slice(5, 7))}/${Number(iso.slice(8, 10))}`;
 const pct = (v: number | null) => (v === null ? "—" : `${v}%`);
 const signed = (v: number) => `${v > 0 ? "+" : ""}${v.toFixed(2)}%`;
 
@@ -117,6 +118,8 @@ export default function WeekendPage() {
   }
 
   const meta = generateMetadata();
+  const yearEnd = measureYearEndByShop();
+  const still = yearEnd?.shops.filter((s) => s.dates.length === 0) ?? [];
   const weekdayDays = m.byDay.filter((d) => !"土日".includes(d.day));
   const maxPublishing = Math.max(...m.byDay.map((d) => d.publishing));
 
@@ -266,7 +269,7 @@ export default function WeekendPage() {
           })}
         </ul>
         <p className="mt-2 text-xs leading-relaxed text-muted">
-          「公表」は、その日の日付で価格を出していた社の平均です。平日は
+          「公表」は、その日の日付で価格を出していた社の平均です。店のページから単価の日付を読み取れていない社は数えていません。平日は
           {Math.min(...weekdayDays.map((d) => d.publishing)).toFixed(1)}〜
           {Math.max(...weekdayDays.map((d) => d.publishing)).toFixed(1)}社、土曜は{m.byDay.find((d) => d.day === "土")?.publishing.toFixed(1)}社、日曜は{m.byDay.find((d) => d.day === "日")?.publishing.toFixed(1)}社でした。出していない社は、前の営業日の値がそのまま置かれています。
         </p>
@@ -321,6 +324,37 @@ export default function WeekendPage() {
               : "年末年始の記録は、たまり次第ここに足します。それまでは、上の祝日の動きを手がかりにしてください。"}
           </p>
           {m.yearEnds.length > 0 && <HolidayList items={m.yearEnds} />}
+          {yearEnd && (
+            <div id="year-end-shops" className="mb-4 scroll-mt-20">
+              <h3 className="mb-2 mt-6 text-base font-semibold">年末年始に、どの店の単価の日付が進んだか</h3>
+              <p className="mb-3 text-base leading-relaxed">
+                {jaDate(yearEnd.from)}から{jaDate(yearEnd.to)}までの記録を、店ごとに並べました。単価の日付を読み取れている{yearEnd.shops.length}社のうち、この間に一度も日付が進まなかった店は<strong>{still.length}社</strong>です。
+              </p>
+              <ul className="mb-3 border-y border-border divide-y divide-border/60">
+                {yearEnd.shops.map((s) => (
+                  <li key={s.id} className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5 py-2.5 text-sm">
+                    <Link href={`/company/${s.id}`} className="grow underline-offset-2 hover:underline">
+                      {s.name}
+                    </Link>
+                    <span className="text-right text-xs tabular-nums text-muted">
+                      {s.dates.length > 0
+                        ? s.dates.map(md).join("・")
+                        : `進まず${s.before ? `(${md(s.before)}の単価のまま)` : ""}`}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+              <p className="mb-3 text-xs leading-relaxed text-muted">
+                日付は、その日の日付で単価を出していた日です。日付が進んでも、金額が前日と同じことはあります。店が開いているかどうかを示すものではありません。
+                {yearEnd.undated.length > 0 &&
+                  `${yearEnd.undated.map((u) => u.name).join("・")}は、店のページから単価の日付を読み取れていないため、金額が変わった日で見ています(${yearEnd.undated
+                    .map((u) => `${u.name}は${u.changedOn.length ? u.changedOn.map(md).join("・") : "変化なし"}`)
+                    .join("、")})。`}
+                {yearEnd.unread.length > 0 &&
+                  `${yearEnd.unread.join("・")}は、当サイトが読めない日があったので入れていません。`}
+              </p>
+            </div>
+          )}
           {m.yearEnds.length > 0 && (
             <p className="mb-3 text-base leading-relaxed">
               単価が前の日付のままでも、店がその値段で買っていることはあります。ただ、そのあいだに相場が動いていると、休み明けにまとめて変わることがあります。古い日付の単価を見て出かけると、店で聞く金額と違うことがあります。通信の都合で当サイトが読めなかった社も、この社数には入っていません。
@@ -384,7 +418,7 @@ export default function WeekendPage() {
       <section className="mb-10 rounded-xl border border-border bg-surface p-4">
         <h2 className="font-serif-jp mb-2 text-base font-semibold">この記録について</h2>
         <p className="text-xs leading-relaxed text-muted">
-          各社が公式サイトで公表している買取参考価格を、当サイトが毎日くりかえし取得して記録したものです。期間は{jaDate(m.firstDate)}から{jaDate(m.lastDate)}までの{m.days}日ぶんで、日付はその社が価格を公表した日です。「値を変えた社の割合」は、前日と当日の両方で価格を取れた社だけで数えています。記録が飛んだ区間は前日比にならないため除いています。{m.yearEnds.length > 0 && "12月28日〜1月3日は、曜日ごとの数にも祝日の数にも入れていません。"}買取店の公式サイトは自社の当日の価格しか載せないので、曜日ごとの比較は記録している側でしか作れません。数字はページを作るたびに最新の記録から計算し直しています。
+          各社が公式サイトで公表している買取参考価格を、当サイトが毎日くりかえし取得して記録したものです。期間は{jaDate(m.firstDate)}から{jaDate(m.lastDate)}までの{m.days}日ぶんで、日付はその社が価格を公表した日です(日付を読み取れていない社だけは、当サイトが取得した日)。「値を変えた社の割合」は、前日と当日の両方で価格を取れた社だけで数えています。記録が飛んだ区間は前日比にならないため除いています。{m.yearEnds.length > 0 && "12月28日〜1月3日は、曜日ごとの数にも祝日の数にも入れていません。"}買取店の公式サイトは自社の当日の価格しか載せないので、曜日ごとの比較は記録している側でしか作れません。数字はページを作るたびに最新の記録から計算し直しています。
         </p>
       </section>
 
