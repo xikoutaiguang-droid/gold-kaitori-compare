@@ -192,9 +192,19 @@ async function main() {
   }
   if (stale.length) {
     lines.push("", `${MAX_AGE_DAYS}日より古い価格 (${stale.length}社):`);
-    for (const c of stale) lines.push(`  - ${c.name} (${c.id}): ${c.at} / ${c.age}日前`);
-    lines.push("", "これらはサイト側の鮮度判定で順位から外れています。表示は正しいままですが、");
-    lines.push("取得そのものが直っていないので、ソースを確認してください。");
+    // ページを最近も読めている社は、店が単価を更新していない(年末年始の休みなど)か、
+    // 店が価格を別のページに移したかのどちらか。取得の故障とは見る所が違うので印を付ける
+    const readRecently = (id) => {
+      const last = fetchedAtById.get(id);
+      const age = last ? ageInDays(last, today) : null;
+      return age !== null && age <= STALE_FETCH_DAYS;
+    };
+    for (const c of stale) {
+      const note = readRecently(c.id) ? " / ページは読めていて、店の日付が進んでいない" : " / ページを読めていない";
+      lines.push(`  - ${c.name} (${c.id}): ${c.at} / ${c.age}日前${note}`);
+    }
+    lines.push("", "これらはサイト側の鮮度判定で順位から外れています。読めていない社はソースを、");
+    lines.push("日付が進んでいない社は、店の休みか、価格のページが移っていないかを確認してください。");
   }
   // キャンペーンは自動取得ではなく人の転記なので、放っておくと確認が途絶える。
   // 表示側は古くなれば勝手に消えるが、消えたことに気づかないと載せ直されない。

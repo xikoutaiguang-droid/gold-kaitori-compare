@@ -273,7 +273,7 @@ export default function CompanyTable({
                     // 公表しているのに取得が止まって順位から外した社(lib/companies.ts)。
                     // 価格を捨てているので otherPurities も空になり、以前はここで
                     // 「公式に価格表示なし」と出て、未公表と取り違えて見えていた。
-                    <p className="text-sm text-muted">取得データが古く保留</p>
+                    <p className="text-sm text-muted">{c.priceData.oldDateOnPage ? "単価の日付が古く保留" : "取得データが古く保留"}</p>
                   ) : otherPurities.length === 0 ? (
                     <p className="text-sm text-muted">公式に価格表示なし</p>
                   ) : (

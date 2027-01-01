@@ -99,7 +99,11 @@ export default function RemoteBuyers({
                     <span className="font-semibold text-accent-strong">{o.price.toLocaleString()}円/g</span>
                   ) : (
                     <span className="text-muted">
-                      {o.priceNote === "stale" ? "単価を取得できず" : `${purityLabel}の単価は非公表`}
+                      {o.priceNote === "oldDate"
+                        ? "単価の日付が古く保留"
+                        : o.priceNote === "stale"
+                          ? "単価を取得できず"
+                          : `${purityLabel}の単価は非公表`}
                     </span>
                   )}
                   {o.visit && (

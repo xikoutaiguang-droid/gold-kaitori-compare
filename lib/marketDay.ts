@@ -1,5 +1,5 @@
 import rawOutlook from "@/data/futuresOutlook.json";
-import { getCompanies, getReferenceRate } from "@/lib/companies";
+import { getCompanies, getReferenceRate, PRICE_MAX_AGE_DAYS } from "@/lib/companies";
 import { isUndatedPrice } from "@/lib/undatedPrices";
 
 /**
@@ -93,4 +93,17 @@ export function getLaggingPrices(): LaggingPrices | null {
     commonDate,
     marketMovePct: before && latest ? Math.round(((latest - before) / before) * 1000) / 10 : null,
   };
+}
+
+/**
+ * ページは読めているのに単価の日付が古すぎて、順位から外している店。
+ *
+ * 上の断り書き(getLaggingPrices)は外れていない店だけを数えるので、年末年始のあと
+ * 一斉に10日を超えると、昨日まで上位にいた店が説明なしに消える。
+ */
+export function getHeldBackShops(): { names: string[]; maxAgeDays: number } | null {
+  const names = getCompanies()
+    .filter((c) => c.priceData.oldDateOnPage)
+    .map((c) => c.name);
+  return names.length ? { names, maxAgeDays: PRICE_MAX_AGE_DAYS } : null;
 }

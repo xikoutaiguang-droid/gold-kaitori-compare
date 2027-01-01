@@ -224,7 +224,7 @@ export default function BrokenJewelryPage() {
                           {r.missing ? (
                             <td colSpan={quoted.purities.length} className="py-2 pl-2 text-right text-xs text-muted">
                               {r.missing === "stale"
-                                ? "取得データが古く、順位から外しています"
+                                ? "単価が古く、順位から外しています"
                                 : "1gあたりの価格を公表していません"}
                             </td>
                           ) : (

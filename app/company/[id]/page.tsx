@@ -83,6 +83,9 @@ export async function generateMetadata({
       `${day ? `${day}${isUndatedPrice(company.id) ? "に取得した" : "時点の"}` : ""}${PURITY_LABELS[headlinePurity as Purity]}の買取参考価格は1gあたり${headlinePrice.toLocaleString("ja-JP")}円` +
       `${s ? `(掲載${s.total}社中${s.rank}位)` : ""}。` +
       `${alsoList}もまとめています。`
+    : company.priceData.oldDateOnPage
+      ? `${company.name}が公表している1gあたりの買取価格は${day}の日付のままのため、当サイトではいま順位を出していません。` +
+        `最新の価格は${company.name}の公式サイトでご確認ください。${alsoList}をまとめています。`
     : company.priceData.staleDays !== undefined
       ? // 公表しているのに、取得が止まって順位から外している社(買取大吉 2026-12、
         // ゴールドミセス 2026-11〜)。「公開していない」と書くと事実と違う。
@@ -489,10 +492,15 @@ export default async function CompanyPage({ params }: { params: Promise<{ id: st
                 {company.priceData.unconfirmed.marketMovePct}%動いており、手元にある
                 {formatPriceDay(company.priceData.updatedAt)}の価格を今日の他社の価格と並べると、{company.name}を実態より高くも低くも見せてしまいます。そのため順位を出していません。取得でき次第、掲載を再開します。最新の価格は
               </>
+            ) : company.priceData.oldDateOnPage ? (
+              <>
+                当サイトが{formatFetchedAt(company.priceData.fetchedAt)}に読んだ{company.name}のページでは、買取価格の日付が
+                {company.priceData.updatedAt && formatRecordDay(company.priceData.updatedAt)}のままで、{company.priceData.staleDays}日たっています。店が休みなどで更新していないのか、価格を別のページに移したのかは、当サイトでは分かりません。金相場は日々動くため、今日の他社の価格とは並べず、順位を出していません。新しい日付の価格が出れば、自動で順位に戻ります。最新の価格は
+              </>
             ) : (
               <>
                 {company.name}の価格は公表されていますが、当サイトが取得できている数値が
-                {company.priceData.updatedAt}時点のもので、{company.priceData.staleDays}日が経過しています。金相場は日々動くため、今日の価格として他社と並べると{company.name}を実態より高くも低くも見せてしまいます。そのため順位を出していません。取得先の見直しができ次第、掲載を再開します。最新の価格は
+                {company.priceData.updatedAt && formatRecordDay(company.priceData.updatedAt)}時点のもので、{company.priceData.staleDays}日が経過しています。金相場は日々動くため、今日の価格として他社と並べると{company.name}を実態より高くも低くも見せてしまいます。そのため順位を出していません。取得先の見直しができ次第、掲載を再開します。最新の価格は
               </>
             )}
             <a

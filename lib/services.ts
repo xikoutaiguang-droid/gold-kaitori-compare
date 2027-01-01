@@ -332,8 +332,8 @@ export interface RemoteOption {
   name: string;
   /** 指定純度の公表単価。公表していない、または古くて使えない場合は null */
   price: number | null;
-  /** price が null の理由。公表していないのと、取れた値が古いのとは別のこと */
-  priceNote: "unpublished" | "stale" | null;
+  /** price が null の理由。公表していないのと、取れた値が古いのと、店のページの日付が古いのとは別のこと */
+  priceNote: "unpublished" | "stale" | "oldDate" | null;
   /** price の公表日(YYYY-MM-DD)。checkedAt(方法を確認した日)とは別の日付 */
   priceDate: string | null;
   visit?: VisitEvidence;
@@ -375,7 +375,7 @@ export function buyersFor(services: ServiceId[], purity: Purity = "k24"): Remote
       id: base.id,
       name: base.name,
       price,
-      priceNote: price !== null ? null : current?.priceData.staleDays ? "stale" : "unpublished",
+      priceNote: price !== null ? null : current?.priceData.oldDateOnPage ? "oldDate" : current?.priceData.staleDays ? "stale" : "unpublished",
       priceDate: price !== null ? (current?.priceData.updatedAt ?? null) : null,
       visit: rec.visit,
       shipping: rec.shipping,

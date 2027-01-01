@@ -73,7 +73,8 @@ export default function TrendPage() {
 
   const timing = measureTimingVsShop("k24");
   const summary = measureTrendSummary();
-  const monthly = measureMonthlyTrend(TREND_PURITIES);
+  // 月が替わった直後は平均も最高も最安も同じ数字になり、表にする意味が無い。5日ぶんたまってから出す
+  const monthly = measureMonthlyTrend(TREND_PURITIES).filter((m) => m.recordedDays >= 5);
   const afterDrop = measureAfterDrop("k24");
   const afterDropK18 = measureAfterDrop("k18");
   // 記録が年をまたぐと「9月4日」だけでは何年か分からない。最新の記録と違う年にだけ付ける

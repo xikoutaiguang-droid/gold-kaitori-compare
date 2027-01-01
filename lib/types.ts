@@ -68,6 +68,12 @@ export interface PriceSet {
    * その間に金相場が大きく動いたために比較から外した場合の内訳。getCompanies() が付ける。
    */
   unconfirmed?: { days: number; marketMovePct: number };
+  /**
+   * staleDays が付いた社のうち、当サイトは最近もページを読めていて、そこに出ている単価の
+   * 日付のほうが古い場合に true。「取得できていない」と書くと事実と違うので分ける。
+   * getCompanies() が付ける。
+   */
+  oldDateOnPage?: boolean;
 }
 
 export interface Company {

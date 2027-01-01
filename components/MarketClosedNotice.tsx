@@ -1,4 +1,4 @@
-import { getLaggingPrices, getMarketStatus } from "@/lib/marketDay";
+import { getHeldBackShops, getLaggingPrices, getMarketStatus } from "@/lib/marketDay";
 
 function jaDate(iso: string): string {
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso);
@@ -13,7 +13,8 @@ export default function MarketClosedNotice() {
   const s = getMarketStatus();
   const lag = getLaggingPrices();
   const closed = s?.stale ? s : null;
-  if (!closed && !lag) return null;
+  const held = getHeldBackShops();
+  if (!closed && !lag && !held) return null;
 
   return (
     <div className="mb-4 flex flex-col gap-2 rounded-lg border border-border bg-surface-2/60 px-3 py-2 text-xs leading-relaxed text-muted">
@@ -34,6 +35,14 @@ export default function MarketClosedNotice() {
             Math.abs(lag.marketMovePct) >= 0.5 &&
             `その日から、大阪取引所の金価格は${Math.abs(lag.marketMovePct).toFixed(1)}%${lag.marketMovePct < 0 ? "下がって" : "上がって"}います。`}
           古い日付の単価は、店が次に更新したときに変わることがあります。順位を見るときは、日付もあわせて確かめてください。
+        </p>
+      )}
+      {held && (
+        <p>
+          <span className="font-medium text-foreground/80">
+            店のページにある単価の日付が{held.maxAgeDays}日より前のままの{held.names.length}社は、順位に入れていません。
+          </span>
+          {held.names.join("、")}です。新しい日付の単価が出れば、自動で順位に戻ります。
         </p>
       )}
     </div>

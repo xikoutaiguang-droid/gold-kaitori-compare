@@ -47,6 +47,8 @@ export interface MonthlyTrend {
   isFirst: boolean;
   /** 1日から末日までの記録がそろっていない月 */
   isPartial: boolean;
+  /** その月に記録のある日数 */
+  recordedDays: number;
   prices: Partial<Record<Purity, MonthlyPrice>>;
   driver: MonthlyDriver | null;
 }
@@ -104,6 +106,7 @@ export function measureMonthlyTrend(purities: Purity[]): MonthlyTrend[] {
         to,
         isFirst: i === 0,
         isPartial: from !== `${month}-01` || to !== lastDayOf(month),
+        recordedDays: own.length,
         prices,
         driver,
       };

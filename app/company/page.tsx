@@ -83,7 +83,7 @@ export default function CompanyIndexPage() {
                       <span className="text-xs text-muted">円/g</span>
                     </>
                   ) : c.priceData.staleDays !== undefined ? (
-                    <span className="text-xs text-muted">取得データが古く保留</span>
+                    <span className="text-xs text-muted">{c.priceData.oldDateOnPage ? "単価の日付が古く保留" : "取得データが古く保留"}</span>
                   ) : (
                     <span className="text-xs text-muted">価格非公開</span>
                   )}

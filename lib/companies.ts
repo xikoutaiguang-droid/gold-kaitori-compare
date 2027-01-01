@@ -98,13 +98,18 @@ function spotOnOrBefore(date: string): number | null {
   return found;
 }
 
-/** 取得が止まってから金相場がどれだけ動いたか(%)。比べられなければ null */
-function marketMoveSinceFetch(fetchedAt: string | undefined, today: Date): { days: number; pct: number } | null {
+/** 取得日。日本時間の日付で見る(先物の記録日も日本時間) */
+function fetchedDayJst(fetchedAt: string | undefined): string | null {
   if (!fetchedAt) return null;
   const t = new Date(fetchedAt);
   if (Number.isNaN(t.getTime())) return null;
-  // 取得日は日本時間の日付で見る(先物の記録日も日本時間)
-  const fetchedDay = new Date(t.getTime() + 9 * 3600 * 1000).toISOString().slice(0, 10);
+  return new Date(t.getTime() + 9 * 3600 * 1000).toISOString().slice(0, 10);
+}
+
+/** 取得が止まってから金相場がどれだけ動いたか(%)。比べられなければ null */
+function marketMoveSinceFetch(fetchedAt: string | undefined, today: Date): { days: number; pct: number } | null {
+  const fetchedDay = fetchedDayJst(fetchedAt);
+  if (!fetchedDay) return null;
   const days = daysBetween(fetchedDay, today);
   if (days === null || days <= UNCONFIRMED_MAX_DAYS) return null;
   const entries = (rawOutlook as { entries: { date: string; spotPrice: number }[] }).entries;
@@ -158,7 +163,13 @@ export function getCompanies(): Company[] {
     // 価格そのものは捨てるが、更新日と経過日数は残す。
     // 「公表していない」のではなく「取得できている値が古い」ことを
     // ページ側で正しく説明できるようにするため。
-    return { ...c, priceData: { ...c.priceData, prices: {}, staleDays: age } };
+    // ページを最近も読めているなら、古いのは店が出している単価の日付のほう。
+    // 2026〜27年の年末年始は8社が12月25日の単価のままで、1月5日にそろって10日を超える。
+    // それを「当サイトが取得できていない」と書くと事実と違う。
+    const fetchedDay = fetchedDayJst(c.priceData.fetchedAt);
+    const sinceFetch = fetchedDay ? daysBetween(fetchedDay, today) : null;
+    const oldDateOnPage = sinceFetch !== null && sinceFetch <= UNCONFIRMED_MAX_DAYS;
+    return { ...c, priceData: { ...c.priceData, prices: {}, staleDays: age, oldDateOnPage } };
   });
 }
 
