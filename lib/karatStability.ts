@@ -1,4 +1,5 @@
 import historyData from "@/data/companyPriceHistory.json";
+import { daysBackSkippingYearEnd } from "@/lib/yearEnd";
 import type { Purity } from "@/lib/types";
 
 /**
@@ -23,7 +24,7 @@ export const STABILITY_PURITIES: Purity[] = ["k18", "k14", "k10"];
 export const FIXED_TOLERANCE_PT = 0.2;
 /** 記録がこの日数に満たない社は数えない */
 const MIN_DAYS = 28;
-/** 最新の記録がこの日数より古い社は数えない(取得が止まっている社) */
+/** 最新の記録がこの日数より古い社は数えない(取得が止まっている社)。12/28〜1/3は日数に数えない */
 const MAX_STALE_DAYS = 7;
 
 export type ChangeKind = "fixed" | "weekend" | "step" | "varies";
@@ -69,9 +70,6 @@ const median = (xs: number[]): number => {
   const m = s.length >> 1;
   return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
 };
-
-const dayDiff = (a: string, b: string) =>
-  Math.round((Date.parse(`${b}T00:00:00Z`) - Date.parse(`${a}T00:00:00Z`)) / 86_400_000);
 
 const isWeekend = (date: string) => {
   const d = new Date(`${date}T00:00:00Z`).getUTCDay();
@@ -125,6 +123,7 @@ export function measureKaratStability(): KaratStability | null {
 function compute(): KaratStability | null {
   if (ENTRIES.length < MIN_DAYS) return null;
   const lastDate = ENTRIES[ENTRIES.length - 1].date;
+  const oldestAllowed = daysBackSkippingYearEnd(lastDate, MAX_STALE_DAYS);
 
   // K24の中央値: 10社以上が公表した最初の日と最後の日
   const k24Days = ENTRIES.map((e) => ({
@@ -154,7 +153,7 @@ function compute(): KaratStability | null {
         return typeof v === "number" && typeof base === "number" && base > 0 ? [{ date: e.date, r: (v / base) * 100 }] : [];
       });
       if (series.length < MIN_DAYS) continue;
-      if (dayDiff(series[series.length - 1].date, lastDate) > MAX_STALE_DAYS) continue;
+      if (series[series.length - 1].date < oldestAllowed) continue;
       const rs = series.map((s) => s.r);
       byPurity[purity] = {
         purity,

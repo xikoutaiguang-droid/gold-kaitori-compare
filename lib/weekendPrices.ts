@@ -2,6 +2,7 @@ import { getCompanyPriceHistory } from "@/lib/companyHistory";
 import { TANAKA_SATURDAY_FROM } from "@/lib/weekendQuotes";
 import { getCompanies } from "@/lib/companies";
 import { isUndatedPrice } from "@/lib/undatedPrices";
+import { isYearEnd } from "@/lib/yearEnd";
 import type { Purity } from "@/lib/types";
 
 /**
@@ -63,18 +64,6 @@ const WEEKDAY_HOLIDAYS: Record<string, string> = {
   "2027-11-03": "文化の日",
   "2027-11-23": "勤労感謝の日",
 };
-
-/**
- * 12月28日〜1月3日。平日・土日・祝日のどの集計にも混ぜない。
- *
- * はじめは12月31日からにしていた。2026年は12月28日(月)〜30日(水)が平日なのに、
- * その日付で単価を出した社が(日付を読み取れない社を除いて)8〜10社と、ふだんの平日の半分ほどしかなく、
- * 8社は12月25日(金)の値のままだった。平日に数えると平日の割合が低く出るので、
- * 仕事納めの28日から年末年始として分ける。
- */
-function isYearEnd(iso: string): boolean {
-  return /-(12-(28|29|30|31)|01-0[1-3])$/.test(iso);
-}
 
 /**
  * その日の日付で単価を出した社数。単価の日付を読み取れていない社は数えない。

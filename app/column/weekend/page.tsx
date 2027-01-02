@@ -324,6 +324,9 @@ export default function WeekendPage() {
               : "年末年始の記録は、たまり次第ここに足します。それまでは、上の祝日の動きを手がかりにしてください。"}
           </p>
           {m.yearEnds.length > 0 && <HolidayList items={m.yearEnds} />}
+          <p className="mb-3 text-xs leading-relaxed text-muted">
+            比べた社数が公表した社数より多い日があるのは、単価の日付を読み取れていない店(買取エリートなど)を、公表した社数には入れず、金額が変わったかどうかだけ見ているためです。
+          </p>
           {yearEnd && (
             <div id="year-end-shops" className="mb-4 scroll-mt-20">
               <h3 className="mb-2 mt-6 text-base font-semibold">年末年始に、どの店の単価の日付が進んだか</h3>

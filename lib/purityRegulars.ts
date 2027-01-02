@@ -1,4 +1,5 @@
 import { getCompanyPriceHistory } from "@/lib/companyHistory";
+import { getCompanies } from "@/lib/companies";
 import type { Purity } from "@/lib/types";
 
 /**
@@ -31,8 +32,8 @@ export interface RegularRow {
   topDays: number;
   /** 1位だった日数 */
   firstDays: number;
-  /** その社の最後の記録日 */
-  lastDate: string;
+  /** いまの順位に、この純度の価格が載っているか */
+  listed: boolean;
 }
 
 export interface PurityRegulars {
@@ -63,7 +64,6 @@ export function measurePurityRegulars(purity: Purity): PurityRegulars | null {
   const present = new Map<string, number>();
   const top = new Map<string, number>();
   const first = new Map<string, number>();
-  const last = new Map<string, string>();
   let days = 0;
   let fieldMin = Infinity;
   let fieldMax = 0;
@@ -86,7 +86,6 @@ export function measurePurityRegulars(purity: Purity): PurityRegulars | null {
     const best = field[0][1];
     for (const [id, price] of field) {
       present.set(id, (present.get(id) ?? 0) + 1);
-      last.set(id, entry.date);
       if (price >= cut) top.set(id, (top.get(id) ?? 0) + 1);
       if (price === best) first.set(id, (first.get(id) ?? 0) + 1);
     }
@@ -94,13 +93,19 @@ export function measurePurityRegulars(purity: Purity): PurityRegulars | null {
 
   if (days < MIN_DAYS) return null;
 
+  const listedIds = new Set(
+    getCompanies()
+      .filter((c) => typeof c.priceData.prices[purity] === "number")
+      .map((c) => c.id),
+  );
+
   const rows: RegularRow[] = [...top.entries()]
     .map(([id, topDays]) => ({
       id,
       days: present.get(id) ?? 0,
       topDays,
       firstDays: first.get(id) ?? 0,
-      lastDate: last.get(id) ?? "",
+      listed: listedIds.has(id),
     }))
     .sort((a, b) => b.topDays / b.days - a.topDays / a.days || b.topDays - a.topDays);
 
@@ -108,15 +113,13 @@ export function measurePurityRegulars(purity: Purity): PurityRegulars | null {
 }
 
 /**
- * 「常連」= 数えた日の半分以上に記録があり、その半分以上で上位3社に入り、
- * 最後の記録が直近 STALE_DAYS 日以内の社。取得が止まった社(記録の日数が少ない社)を
- * 割合だけで常連に見せないため。
+ * 「常連」= 数えた日の半分以上に記録があり、その半分以上で上位3社に入り、いまの順位にも載っている社。
+ * 取得が止まった社(記録の日数が少ない社)を割合だけで常連に見せないため。
+ *
+ * 以前は「直近3日に記録がある社」で見ていたが、年末年始に単価の日付を進めない店が外れ、
+ * 順位表で1位の店が16日中15日入っていても常連に数えられなかった。古い価格を順位から外す規則は
+ * lib/companies.ts にあるので、それにそろえる。
  */
-const STALE_DAYS = 3;
 export function isRegular(row: RegularRow, result: PurityRegulars): boolean {
-  return (
-    row.days * 2 >= result.days &&
-    row.topDays * 2 >= row.days &&
-    row.lastDate >= shift(result.to, -STALE_DAYS)
-  );
+  return row.days * 2 >= result.days && row.topDays * 2 >= row.days && row.listed;
 }

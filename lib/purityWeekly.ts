@@ -1,5 +1,6 @@
 import { getCompanies } from "@/lib/companies";
 import { getCompanyPriceHistory } from "@/lib/companyHistory";
+import { daysBackSkippingYearEnd, isYearEnd } from "@/lib/yearEnd";
 import type { Purity } from "@/lib/types";
 
 /**
@@ -17,7 +18,7 @@ import type { Purity } from "@/lib/types";
  *   全時点で値がある社だけで数える。
  */
 
-/** 何日前の値までを「その日の値」として扱うか(週末の休みを越えられる幅) */
+/** 何日前の値までを「その日の値」として扱うか(週末の休みを越えられる幅)。12/28〜1/3は日数に数えない */
 const AS_OF_DAYS = 3;
 /** 何週ぶん遡るか */
 const WEEKS = 4;
@@ -39,6 +40,8 @@ export interface PurityWeekly {
   points: WeeklyPoint[];
   /** 全時点で値があり、数えた社数 */
   count: number;
+  /** どれかの時点で、12/28〜1/3を日数から除いて遡っているか(注記に使う) */
+  skipsYearEnd: boolean;
 }
 
 function shift(iso: string, days: number): string {
@@ -69,7 +72,7 @@ export function measurePurityWeekly(purity: Purity): PurityWeekly | null {
   const asOf = (id: string, date: string): number | undefined => {
     const own = series.get(id);
     if (!own) return undefined;
-    const from = shift(date, -AS_OF_DAYS);
+    const from = daysBackSkippingYearEnd(date, AS_OF_DAYS);
     let found: number | undefined;
     for (const r of own) {
       if (r.date > date) break;
@@ -97,5 +100,8 @@ export function measurePurityWeekly(purity: Purity): PurityWeekly | null {
     };
   });
 
-  return { purity, points, count: ids.length };
+  const skipsYearEnd = dates.some((d) =>
+    Array.from({ length: AS_OF_DAYS }, (_, i) => shift(d, -1 - i)).some(isYearEnd),
+  );
+  return { purity, points, count: ids.length, skipsYearEnd };
 }
